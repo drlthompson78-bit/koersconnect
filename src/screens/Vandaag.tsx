@@ -53,12 +53,6 @@ export default function Vandaag() {
           </span>
           <Chevron />
         </span>
-        {next.note && (
-          <span className="alert">
-            <Icon name="clock" size={18} />
-            <span><strong>Afwijkend</strong> · 13:00 teamoverleg in de kantine</span>
-          </span>
-        )}
       </Link>
 
       <Link to="/meldingen" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 14, background: 'var(--tile)', borderRadius: 18, padding: '14px 16px', color: 'var(--tile-ink)' }}>
