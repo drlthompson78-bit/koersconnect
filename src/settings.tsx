@@ -14,13 +14,14 @@ export type Settings = {
   showPhoto: boolean;
   showPhone: boolean;
   saveData: boolean;
+  photo: string | null;
   notify: { rooster: boolean; besluit: boolean; nieuws: boolean; verjaardagen: boolean };
 };
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'system', textSize: 'normal', reduceMotion: false, compassFollow: true, startScreen: 'vandaag',
   quietOutsideShifts: true, badge: true, h24: true, weekStart: 'maandag',
-  showBirthday: true, showPhoto: true, showPhone: false, saveData: false,
+  showBirthday: true, showPhoto: true, showPhone: false, saveData: false, photo: null,
   notify: { rooster: true, besluit: true, nieuws: false, verjaardagen: true },
 };
 
@@ -53,7 +54,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   }, [s, sysDark]);
 
   return (
-    <Ctx.Provider value={{ s, set: (p) => setS((o) => ({ ...o, ...p })), reset: () => setS(DEFAULT_SETTINGS) }}>
+    <Ctx.Provider value={{ s, set: (p) => setS((o) => ({ ...o, ...p })), reset: () => setS((o) => ({ ...DEFAULT_SETTINGS, photo: o.photo })) }}>
       {children}
     </Ctx.Provider>
   );

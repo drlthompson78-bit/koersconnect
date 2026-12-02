@@ -29,7 +29,7 @@ export default function Vandaag() {
           <Logo height={38} koers="#FFFFFF" connect="#3AA9AE" />
           <div style={{ display: 'flex', gap: 8 }}>
             <Link to="/meldingen" className="glass-btn" aria-label="Meldingen, 2 ongelezen"><Icon name="bell" color="#fff" /><span className="badge-dot" /></Link>
-            <Link to="/ik" className="avatar" aria-label="Mijn profiel">{user.initials}</Link>
+            <Link to="/ik" className="avatar" aria-label="Mijn profiel" style={s.photo ? { padding: 0, overflow: 'hidden' } : undefined}>{s.photo ? <img src={s.photo} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : user.initials}</Link>
           </div>
         </div>
         <div style={{ position: 'relative', paddingTop: 26, display: 'flex', flexDirection: 'column', gap: 4 }}>
