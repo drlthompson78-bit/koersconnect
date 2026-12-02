@@ -35,13 +35,16 @@ export default function Rooster() {
           </div>
           <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}><Tile icon="pin" /><div style={{ display: 'flex', flexDirection: 'column' }}><span style={{ fontWeight: 700 }}>{s.loc}</span><span className="sub" style={{ fontSize: 13, color: 'var(--muted)' }}>{s.group}</span></div></div>
           <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}><Tile icon="phone" /><div style={{ display: 'flex', flexDirection: 'column' }}><span style={{ fontWeight: 700 }}>{s.contact}</span><span style={{ fontSize: 13, color: 'var(--muted)' }}>Aanspreekpunt bij deze dienst</span></div></div>
-          {s.note && (
-            <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-              <span className="tile warn"><Icon name="clock" size={21} /></span>
-              <div style={{ display: 'flex', flexDirection: 'column', flex: 1 }}><span style={{ fontWeight: 700 }}>13:00 Teamoverleg</span><span style={{ fontSize: 13, color: 'var(--muted)' }}>In de kantine</span></div>
-              <Status tone="amber">Afwijkend</Status>
-            </div>
-          )}
+          {s.events && s.time && (() => {
+            const [start, end] = s.time.split(' – ');
+            return (
+              <div className="tl">
+                <span className="tl-t">{start}</span><span className="tl-b">Dienst begint</span>
+                {s.events.map((e) => (<span key={e.time} style={{ display: 'contents' }} className="tl-x"><span className="tl-t tl-x">{e.time}</span><span className="tl-b tl-x">{e.title}</span></span>))}
+                <span className="tl-t">{end}</span><span className="tl-b">Dienst eindigt</span>
+              </div>
+            );
+          })()}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
             <Link to="/locaties" style={{ textDecoration: 'none', minHeight: 48, borderRadius: 14, background: 'var(--tile)', color: 'var(--tile-ink)', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}><Icon name="map" size={19} />Route</Link>
             <button type="button" disabled={!FEATURES.dienstRuilen} style={{ border: 'none', minHeight: 48, borderRadius: 14, background: FEATURES.dienstRuilen ? 'var(--tile)' : 'var(--soon-bg)', color: FEATURES.dienstRuilen ? 'var(--tile-ink)' : 'var(--soon-ink)', fontWeight: 700, fontSize: 15, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: FEATURES.dienstRuilen ? 'pointer' : 'not-allowed' }}><Icon name="swap" size={19} />Ruilen</button>

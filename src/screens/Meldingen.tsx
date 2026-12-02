@@ -2,8 +2,6 @@ import { Group, PageHead, Row, Screen, ToggleRow } from '../components/ui';
 import { notifications } from '../data/demo';
 import { useSettings } from '../settings';
 
-const dot = <span style={{ flex: 'none', width: 10, height: 10, borderRadius: 5, background: 'var(--teal)' }} />;
-
 export default function Meldingen() {
   const { s, set } = useSettings();
   const n = s.notify;
@@ -11,7 +9,7 @@ export default function Meldingen() {
   return (
     <Screen>
       <PageHead title="Meldingen" back={['Vandaag', '/']} />
-      <Group title="Nieuw">{notifications.nieuw.map((m) => <Row key={m.title} to={m.to} icon={m.icon} title={m.title} sub={m.sub} right={dot} />)}</Group>
+      <Group title="Nieuw">{notifications.nieuw.map((m) => <Row key={m.title} to={m.to} icon={m.icon} title={m.title} sub={m.sub} />)}</Group>
       <Group title="Eerder">{notifications.eerder.map((m) => <Row key={m.title} to={m.to} icon={m.icon} title={m.title} sub={m.sub} />)}</Group>
       <Group title="Stuur me een seintje bij" note="Pushmeldingen op je telefoon volgen na de test met een Koersvast-account.">
         <ToggleRow title="Roosterwijzigingen" on={n.rooster} onChange={t('rooster')} />

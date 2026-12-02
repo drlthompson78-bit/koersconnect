@@ -11,13 +11,13 @@ export const user = {
   role: 'Pedagogisch begeleider', contract: 'Loondienst', email: 'ezgi.sargin@koersvast.nl',
 };
 
-export type Shift = { wd: string; n: number; day?: string; time?: string; loc?: string; group?: string; contact?: string; tag?: string; tone?: 'teal' | 'grey' | 'navy'; note?: string };
+export type Shift = { wd: string; n: number; day?: string; time?: string; loc?: string; group?: string; contact?: string; tag?: string; tone?: 'teal' | 'grey' | 'navy'; note?: string; events?: { time: string; title: string }[] };
 export const week = { label: 'Week 49 · 30 nov – 6 dec', today: 2, next: 3 };
 export const shifts: Shift[] = [
   { wd: 'MA', n: 30, day: 'Maandag 30 november', time: '07:30 – 15:30', loc: 'Groene Tuin 285', group: 'Groep Het Anker', contact: 'Planning: 010 123 45 67', tag: 'Gewerkt', tone: 'grey' },
   { wd: 'DI', n: 1 },
   { wd: 'WO', n: 2, day: 'Vandaag, woensdag 2 december', time: '14:00 – 22:00', loc: 'Bellamystraat', group: 'Ambulant team West', contact: 'Teamleider: Mark de Vries', tag: 'Vandaag', tone: 'navy' },
-  { wd: 'DO', n: 3, day: 'Donderdag 3 december', time: '08:00 – 16:30', loc: 'Groene Tuin 281', group: 'Groep De Haven · lokaal 1.04', contact: 'Teamleider: Mark de Vries', tag: 'Volgende dienst', tone: 'teal', note: 'Afwijkend: om 13:00 teamoverleg in de kantine.' },
+  { wd: 'DO', n: 3, day: 'Donderdag 3 december', time: '08:00 – 16:30', loc: 'Groene Tuin 281', group: 'Groep De Haven · lokaal 1.04', contact: 'Teamleider: Mark de Vries', tag: 'Volgende dienst', tone: 'teal', note: 'Afwijkend: om 13:00 teamoverleg in de kantine.', events: [{ time: '13:00', title: 'Teamoverleg in de kantine' }] },
   { wd: 'VR', n: 4, day: 'Vrijdag 4 december', time: '08:00 – 16:30', loc: 'Groene Tuin 281', group: 'Groep De Haven', contact: 'Teamleider: Mark de Vries', tag: 'Ingepland', tone: 'grey' },
   { wd: 'ZA', n: 5 },
   { wd: 'ZO', n: 6 },

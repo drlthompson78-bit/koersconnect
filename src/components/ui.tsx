@@ -19,8 +19,7 @@ export function Chevron() {
 }
 
 export function Status({ children, tone = 'grey' }: { children: ReactNode; tone?: 'teal' | 'grey' | 'amber' | 'navy' }) {
-  const dot = { teal: 'var(--teal)', grey: 'var(--soon-dot)', amber: '#E9A23B', navy: 'var(--navy)' }[tone];
-  return <span className="status" style={{ ['--dot' as string]: dot }}>{children}</span>;
+  return <span className={`status status-${tone}`}>{children}</span>;
 }
 
 export function PageHead({ title, sub, back, right }: { title: string; sub?: string; back?: [string, string]; right?: ReactNode }) {
