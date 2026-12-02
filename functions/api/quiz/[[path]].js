@@ -140,6 +140,13 @@ export async function onRequest({ request, env, params }) {
       return J({ ok: await isAdmin(env, request) });
     }
 
+    // vaste QR-code: het spel dat nu loopt (laatste 6 uur, nog niet afgelopen)
+    if (path[0] === 'live' && m === 'GET') {
+      const g = await env.DB.prepare("SELECT pin, title, phase FROM games WHERE phase != 'final' AND created_at > ? ORDER BY created_at DESC LIMIT 1")
+        .bind(now() - 6 * 3600 * 1000).first();
+      return J(g ? { pin: g.pin, title: g.title, phase: g.phase } : { pin: null });
+    }
+
     if (path[0] === 'quizzes') {
       if (!(await isAdmin(env, request))) return err('Geen toegang', 401);
       if (m === 'GET' && !path[1]) {
