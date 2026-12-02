@@ -21,8 +21,10 @@ main.admin{max-width:1280px;margin:0 auto;padding:28px;display:flex;flex-directi
 h1.page{margin:0;font-size:38px;font-weight:900;color:var(--navy);letter-spacing:-.02em}
 .qlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
 .qitem{padding:18px;display:flex;flex-direction:column;gap:12px}
-.row{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1.2fr) minmax(0,.7fr) minmax(0,1.4fr) minmax(0,.9fr) auto;gap:14px;align-items:center;padding:14px 22px;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:28px minmax(0,2.2fr) minmax(0,1.2fr) minmax(0,.7fr) minmax(0,1.4fr) minmax(0,.9fr) 270px;gap:14px;align-items:center;padding:14px 22px;border-top:1px solid var(--line)}
 .row.th{border-top:0;background:#F7F9FB;font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted2);border-radius:24px 24px 0 0}
+.row input[type=checkbox]{width:20px;height:20px;accent-color:var(--navy);cursor:pointer;margin:0}
+.row.sel{background:#F2FAFB}
 .status{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
 .status i{width:8px;height:8px;border-radius:4px}
 .drop{border:3px dashed #9FC7D9;border-radius:28px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:48px 24px;transition:background .2s,border-color .2s}
@@ -146,15 +148,18 @@ async function list() {
         </article>`).join('')}</div>` : `<div class="card" style="padding:26px;color:var(--muted)">Nog geen quizzen. Laad vragen uit een pdf of maak ze zelf.</div>`}
     </section>
     <section style="display:flex;flex-direction:column;gap:12px">
-      <h2 style="margin:0;font-size:20px;font-weight:800;color:var(--navy)">Eerdere spellen</h2>
-      <div class="card" style="overflow-x:auto"><div style="min-width:860px">
-        <div class="row th"><span>Quiz</span><span>Datum</span><span>Spelers</span><span>Winnaar</span><span>Status</span><span></span></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <h2 style="margin:0;font-size:20px;font-weight:800;color:var(--navy)">Eerdere spellen</h2>
+        ${gm.length ? `<div style="display:flex;gap:8px"><button id="delSel" class="btn btn-danger" hidden onclick="KQH.delGames(false)">${icon(I.trash, 18)}<span>Verwijder geselecteerde</span></button><button class="btn btn-soft" onclick="KQH.delGames(true)">${icon(I.trash, 18)}Lijst leegmaken</button></div>` : ''}
+      </div>
+      <div class="card" style="overflow-x:auto"><div style="min-width:900px">
+        <div class="row th">${gm.length ? `<input type="checkbox" id="selAll" aria-label="Alles selecteren" onchange="KQH.selAll(this.checked)">` : '<span></span>'}<span>Quiz</span><span>Datum</span><span>Spelers</span><span>Winnaar</span><span>Status</span><span></span></div>
         ${gm.length ? gm.map((g) => {
           const stopped = g.phase === 'stopped', live = g.phase !== 'final' && !stopped;
-          return `<div class="row"><span style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(g.title)}</span><span style="color:var(--muted)">${date(g.created_at)}</span><span style="font-weight:700">${g.players}</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${live || stopped ? '—' : esc(g.winner || '—')}</span>
+          return `<div class="row"><input type="checkbox" class="gsel" value="${g.pin}" aria-label="Selecteer ${esc(g.title)} van ${date(g.created_at)}" onchange="KQH.selChanged()"><span style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(g.title)}</span><span style="color:var(--muted)">${date(g.created_at)}</span><span style="font-weight:700">${g.players}</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${live || stopped ? '—' : esc(g.winner || '—')}</span>
           <span class="status" style="color:${live ? '#9A5B00' : stopped ? 'var(--muted2)' : 'var(--teal-d)'}"><i style="background:${live ? '#F2B33D' : stopped ? '#B4BDC9' : 'var(--teal)'}"></i>${live ? 'Bezig' : stopped ? 'Gestopt' : 'Afgelopen'}</span>
           <span style="display:flex;gap:8px;justify-content:flex-end">${live ? `<button class="btn btn-soft" onclick="KQH.resume('${g.pin}','${g.hostKey}')">${icon(I.play, 18)}Hervat</button>` : stopped ? `<button class="btn btn-soft" onclick="KQH.start('${g.quiz_id}')">${icon(I.replay, 18)}Opnieuw</button>` : `<button class="btn btn-soft" onclick="KQH.results('${g.pin}')">${icon(I.chart, 18)}Uitslag</button><button class="btn btn-soft" onclick="KQH.start('${g.quiz_id}')">${icon(I.replay, 18)}Opnieuw</button>`}</span></div>`;
-        }).join('') : `<div class="row" style="color:var(--muted)"><span>Nog geen spellen gespeeld.</span></div>`}
+        }).join('') : `<div class="row" style="color:var(--muted)"><span></span><span>Nog geen spellen gespeeld.</span></div>`}
       </div></div>
     </section>`);
 }
@@ -521,6 +526,21 @@ addEventListener('keydown', (e) => {
 // ---------- public ----------
 window.KQH = {
   list, upload, login, start, act, leave: leaveGame,
+  selAll(on) { document.querySelectorAll('.gsel').forEach((c) => (c.checked = on)); KQH.selChanged(); },
+  selChanged() {
+    const all = [...document.querySelectorAll('.gsel')], sel = all.filter((c) => c.checked);
+    all.forEach((c) => c.closest('.row').classList.toggle('sel', c.checked));
+    const b = document.getElementById('delSel'); if (b) { b.hidden = !sel.length; b.querySelector('span').textContent = `Verwijder geselecteerde (${sel.length})`; }
+    const sa = document.getElementById('selAll'); if (sa) { sa.checked = sel.length && sel.length === all.length; sa.indeterminate = sel.length > 0 && sel.length < all.length; }
+  },
+  async delGames(all) {
+    const pins = [...document.querySelectorAll('.gsel:checked')].map((c) => c.value);
+    if (!all && !pins.length) return;
+    const n = all ? document.querySelectorAll('.gsel').length : pins.length;
+    if (!confirm(all ? `Alle ${n} eerdere spellen verwijderen? Uitslagen en scores zijn daarna weg. De quizzen zelf blijven bestaan.` : `${n === 1 ? 'Dit spel' : 'Deze ' + n + ' spellen'} verwijderen? Uitslagen en scores zijn daarna weg.`)) return;
+    try { await call('/games', { method: 'DELETE', body: all ? { all: true } : { pins } }); } catch (e) { alert(e.message); }
+    list();
+  },
   async kick(name) { if (!G || !G.hostKey) return; try { G.st = await call(`/games/${G.pin}/action`, { method: 'POST', body: { hostKey: G.hostKey, action: 'kick', name } }); G.sig = null; grender(); } catch (e) { alert(e.message); } },
   askStop() {
     const d = document.createElement('div'); d.className = 'dlg';
