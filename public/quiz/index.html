@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#003B8D">
+<title>KoersQuiz – doe mee</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kq.css">
+<style>
+body{background:#003B8D;overscroll-behavior:none}
+#app{position:relative;max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);transition:background .3s}
+#app.dark{background:var(--navy);color:#fff}
+#app.ok{background:var(--teal-d);color:#fff}
+#app.bad{background:var(--aW);color:#fff}
+.top{display:flex;align-items:center;gap:10px;padding:16px 16px 10px;position:relative;z-index:2}
+.chip{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px;border-radius:12px;background:#fff;color:var(--navy);font-weight:800;font-size:16px;box-shadow:0 1px 2px rgba(0,59,141,.06)}
+.dark .chip,.ok .chip,.bad .chip{background:rgba(255,255,255,.14);color:#fff;box-shadow:none}
+.screen{flex:1;display:flex;flex-direction:column;position:relative;min-height:0}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:0 24px;text-align:center;position:relative}
+h1{margin:0;letter-spacing:-.02em}
+.answers{flex:1;display:grid;grid-template-rows:repeat(var(--n,4),minmax(0,1fr));gap:10px;padding:0 16px calc(20px + env(safe-area-inset-bottom));min-height:0}
+.answers .tile{display:flex;align-items:center;gap:14px;padding:12px 14px;text-align:left;min-height:64px}
+.answers .tile span.txt{position:relative;flex:1;font-size:19px;font-weight:800;line-height:1.2}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:0 16px 12px}
+.bar>div{height:100%;background:var(--teal);border-radius:4px;transition:width .25s linear}
+.qcard{margin:0 16px 12px;background:#fff;border-radius:22px;padding:16px 18px;box-shadow:0 1px 2px rgba(0,59,141,.06)}
+.circle{width:116px;height:116px;border-radius:58px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 12px rgba(255,255,255,.16)}
+.bottom{position:relative;padding:0 16px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="kq-assets.js"></script>
+<script src="kq.js"></script>
+<script>
+(() => {
+  const { call, esc, icon, badge, rose, logo, fmt, initials, confetti, I } = KQ;
+  const app = document.getElementById('app');
+  const qs = new URLSearchParams(location.search);
+  let pin = (qs.get('pin') || '').replace(/\D/g, '');
+  let me = pin ? JSON.parse(localStorage.getItem('kq:p:' + pin) || 'null') : null;
+  let st = null, view = '', timer = null, sending = false, lastKey = '', errMsg = '';
+  const presetName = qs.get('naam') || localStorage.getItem('kq:name') || '';
+
+  function setTheme(t) { app.className = t || ''; }
+
+  // ---------- join ----------
+  function renderJoin(msg) {
+    view = 'join'; setTheme('');
+    app.innerHTML = `
+    <section style="background:var(--navy);color:#fff;padding:24px 22px 92px;border-radius:0 0 32px 32px;position:relative;overflow:hidden">
+      ${rose(380, 'right:-160px;top:-90px')}
+      <div style="position:relative">${logo(170)}</div>
+      <div style="position:relative;padding-top:30px;display:flex;flex-direction:column;gap:6px">
+        <p style="margin:0;font-size:15px;font-weight:700;color:var(--teal-l)">${st ? esc(st.title) : 'Quiz'}</p>
+        <h1 style="font-size:32px;font-weight:900;line-height:1.1">Doe mee aan de quiz</h1>
+      </div>
+    </section>
+    <form id="jf" class="in" style="margin:-60px 16px 0;position:relative;background:#fff;border-radius:24px;padding:22px 20px;box-shadow:0 12px 30px rgba(0,59,141,.14);display:flex;flex-direction:column;gap:16px">
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <label class="label" for="pin">Spelcode</label>
+        <input id="pin" class="field" inputmode="numeric" autocomplete="off" maxlength="7" value="${esc(pin ? pin.replace(/(\d{3})(\d{3})/, '$1 $2') : '')}" placeholder="000 000" style="font-size:30px;font-weight:900;letter-spacing:.08em;text-align:center;color:var(--navy);height:62px">
+        ${qs.get('pin') ? `<span style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--teal-d)">${icon(I.check, 16, 2.6)}Ingevuld via de QR-code</span>` : ''}
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <label class="label" for="nm">Je naam in het spel</label>
+        <input id="nm" class="field" maxlength="24" autocomplete="nickname" value="${esc(presetName)}" placeholder="Bijvoorbeeld je voornaam">
+      </div>
+      ${msg ? `<p class="err" role="alert" style="margin:0">${esc(msg)}</p>` : ''}
+      <button class="btn btn-navy" style="height:58px;font-size:18px" type="submit">Doe mee ${icon(I.next, 20, 2.4)}</button>
+    </form>
+    <p style="margin:auto 24px 28px;padding-top:20px;font-size:13px;color:var(--muted2);text-align:center;line-height:1.5">Je naam en score zijn alleen zichtbaar voor collega's in dit spel.</p>`;
+    document.getElementById('jf').onsubmit = async (e) => {
+      e.preventDefault();
+      const p = document.getElementById('pin').value.replace(/\D/g, '');
+      const name = document.getElementById('nm').value.trim();
+      if (p.length !== 6) return renderJoin('Vul de 6 cijfers van de spelcode in.');
+      if (!name) return renderJoin('Vul je naam in.');
+      try {
+        const r = await call(`/games/${p}/join`, { method: 'POST', body: { name } });
+        pin = p; me = r; localStorage.setItem('kq:p:' + pin, JSON.stringify(r)); localStorage.setItem('kq:name', name);
+        history.replaceState(null, '', '?pin=' + pin);
+        lastKey = ''; poll();
+      } catch (err) { renderJoin(err.message); }
+    };
+  }
+
+  // ---------- screens ----------
+  function head(sub, title) {
+    return `<header class="top"><span style="flex:1;display:flex;flex-direction:column;gap:1px"><span style="font-size:13px;font-weight:700;opacity:.8">${esc(sub)}</span><span style="font-size:17px;font-weight:800">${esc(title)}</span></span><span class="chip">${fmt(st.me ? st.me.score : 0)}</span></header>`;
+  }
+  function renderWait() {
+    setTheme('dark');
+    app.innerHTML = `${head(st.title, 'Wachten op start')}
+      <div class="screen">
+        ${rose(400, 'left:50%;top:40px;margin-left:-200px', 'fast')}
+        <div style="position:absolute;left:50%;top:190px;margin-left:-56px;width:112px;height:112px;border-radius:34px;background:#fff;color:var(--navy);font-size:42px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 10px rgba(255,255,255,.14),0 20px 40px rgba(0,20,60,.35)">${esc(initials(me.name))}</div>
+        <div class="center in" style="justify-content:flex-end;padding-bottom:40px">
+          <h1 style="font-size:30px;font-weight:900">Je doet mee, ${esc(me.name)}!</h1>
+          <p style="margin:0;font-size:17px;color:var(--teal-l);line-height:1.45">Kijk naar het grote scherm.<br>De quiz begint zodra iedereen er is.</p>
+          <span style="display:inline-flex;align-items:center;gap:10px;font-weight:700;color:var(--teal-l)"><span class="dots" style="color:var(--teal)"><i></i><i></i><i></i></span>${st.playerCount} ${st.playerCount === 1 ? 'speler' : 'spelers'}</span>
+        </div>
+      </div>`;
+  }
+  function renderQuestion() {
+    setTheme('');
+    const q = st.question, n = q.answers.length;
+    app.innerHTML = `${head(st.title, `Vraag ${st.qIndex + 1} van ${st.total}`)}
+      <div class="bar"><div id="tb" style="width:100%"></div></div>
+      <div class="qcard"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--teal-d);margin-bottom:6px"><span>${q.points === 'dubbel' ? 'Dubbele punten' : 'Vraag ' + (st.qIndex + 1)}</span><span id="tl" style="display:inline-flex;align-items:center;gap:4px;color:var(--navy)">${icon(I.clock, 15, 2.2)}<b></b></span></div>
+        <h1 style="font-size:21px;font-weight:800;color:var(--navy);line-height:1.25;letter-spacing:0">${esc(q.text)}</h1></div>
+      <div class="answers pop" style="--n:${n}">${q.answers.map((a, i) => `<button class="tile t${i}" data-i="${i}" aria-label="${KQ.NAMES[i]}: ${esc(a)}">${badge(i, 52)}<span class="txt">${esc(a)}</span></button>`).join('')}</div>`;
+    app.querySelectorAll('.answers .tile').forEach((b) => (b.onclick = () => answer(+b.dataset.i)));
+    tick();
+  }
+  function renderSent(choice) {
+    setTheme('');
+    const q = st.question;
+    app.innerHTML = `${head(st.title, `Vraag ${st.qIndex + 1} van ${st.total}`)}
+      <div class="tile t${choice} in" style="flex:1;margin:4px 16px calc(24px + env(safe-area-inset-bottom));border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px">
+        <span style="position:relative;font-size:14px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.85">Je koos</span>
+        <span style="position:relative;font-size:28px;font-weight:900">${esc(q.answers[choice])}</span>
+        <span class="dots" style="position:relative"><i></i><i></i><i></i></span>
+        <span style="position:relative;font-size:16px;font-weight:600;opacity:.9">Antwoord verstuurd. Even wachten op de rest…</span>
+      </div>`;
+  }
+  function renderResult() {
+    const L = st.me && st.me.last, ok = L && L.correct, late = !L || L.choice == null;
+    setTheme(ok ? 'ok' : 'bad');
+    const q = st.question, c = st.reveal.correct;
+    const sub = ok ? `${esc(q.answers[c])} — goed gezien.` : `Het goede antwoord was <b>${esc(q.answers[c])}</b>.`;
+    const ahead = st.me.ahead ? `Je staat ${st.me.rank}e. Nog ${fmt(st.me.ahead.gap)} punten tot ${esc(st.me.ahead.name)}.` : `Je staat ${st.me.rank}e. Je staat bovenaan!`;
+    app.innerHTML = `${head(st.title, `Vraag ${st.qIndex + 1} van ${st.total}`)}
+      <div class="screen">
+        ${rose(520, 'left:50%;margin-left:-260px;top:30px')}
+        <div class="center in">
+          <span class="circle">${icon(ok ? I.check : I.x, 60, 2.8, ok ? '#177A7E' : '#C94A2F')}</span>
+          <h1 style="font-size:42px;font-weight:900">${ok ? 'Goed!' : late ? 'Te laat' : 'Helaas'}</h1>
+          <p style="margin:0;font-size:17px;font-weight:600;line-height:1.4">${sub}</p>
+          <span style="display:inline-flex;align-items:center;height:54px;padding:0 22px;border-radius:18px;background:rgba(255,255,255,.95);color:var(--navy);font-size:23px;font-weight:900">+ ${fmt(L ? L.points : 0)} punten</span>
+          ${st.me.streak >= 2 ? `<span style="display:inline-flex;align-items:center;gap:8px;font-weight:700">${icon(I.flame, 18, 2)}${st.me.streak} goed op rij</span>` : ''}
+        </div>
+        <div class="bottom"><div class="glass" style="border-radius:20px;padding:14px 16px;display:flex;align-items:center;gap:14px"><span style="flex:none;width:46px;height:46px;border-radius:14px;background:#fff;color:var(--navy);font-size:19px;font-weight:900;display:flex;align-items:center;justify-content:center">${st.me.rank}e</span><span style="font-size:15px;font-weight:600;line-height:1.35">${ahead}</span></div></div>
+      </div>`;
+  }
+  function renderStand() {
+    setTheme('dark');
+    app.innerHTML = `${head(st.title, 'Tussenstand')}
+      <div class="screen">${rose(460, 'left:50%;margin-left:-230px;top:40px')}
+        <div class="center in">
+          <span class="circle" style="flex-direction:column;color:var(--navy)"><span style="font-size:48px;font-weight:900;line-height:1">${st.me.rank}<small style="font-size:24px">e</small></span><span style="font-size:13px;font-weight:800;color:var(--teal-d)">van ${st.playerCount}</span></span>
+          <h1 style="font-size:28px;font-weight:900">${fmt(st.me.score)} punten</h1>
+          <p style="margin:0;font-size:17px;color:var(--teal-l);line-height:1.45">${st.me.ahead ? `Nog ${fmt(st.me.ahead.gap)} punten tot ${esc(st.me.ahead.name)}.` : 'Jij staat bovenaan. Hou vol!'}<br>De volgende vraag komt eraan.</p>
+        </div></div>`;
+  }
+  function renderFinal() {
+    setTheme('dark');
+    const r = st.me.rank;
+    app.innerHTML = `<div id="cf" aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;overflow:hidden"></div>
+      <header class="top">${logo(140)}<span style="flex:1"></span><span class="chip">Eindstand</span></header>
+      <div class="screen">${rose(460, 'left:50%;margin-left:-230px;top:40px')}
+        <div class="center in">
+          <span class="circle" style="width:140px;height:140px;border-radius:70px;flex-direction:column;color:var(--navy)"><span style="font-size:58px;font-weight:900;line-height:1">${r}<small style="font-size:28px">e</small></span><span style="font-size:14px;font-weight:800;color:var(--teal-d)">van ${st.playerCount}</span></span>
+          <h1 style="font-size:30px;font-weight:900">${r === 1 ? 'Gewonnen' : r <= 3 ? 'Op het podium' : 'Knap gedaan'}, ${esc(me.name)}!</h1>
+          <p style="margin:0;font-size:17px;color:var(--teal-l);line-height:1.45">Je eindigde met <b style="color:#fff">${fmt(st.me.score)} punten</b>.</p>
+        </div>
+        <div class="bottom"><a class="btn btn-white" style="height:58px" href="/">Terug naar KoersConnect</a></div>
+      </div>`;
+    if (r <= 3) confetti(document.getElementById('cf'), 22, Math.min(innerWidth, 480));
+  }
+  function renderGone(msg) {
+    setTheme('dark');
+    app.innerHTML = `<header class="top">${logo(140)}</header><div class="center in"><h1 style="font-size:26px;font-weight:900">${esc(msg)}</h1><a class="btn btn-white" href="./">Opnieuw meedoen</a></div>`;
+  }
+
+  // ---------- logic ----------
+  function tick() {
+    clearInterval(timer);
+    const end = Date.now() + (st.remainingMs || 0), total = st.question.time * 1000;
+    const upd = () => {
+      const left = Math.max(0, end - Date.now());
+      const b = document.getElementById('tb'), l = document.querySelector('#tl b');
+      if (!b) return clearInterval(timer);
+      b.style.width = Math.min(100, (left / total) * 100) + '%';
+      b.style.background = left <= 5000 ? 'var(--aW)' : 'var(--teal)';
+      l.textContent = Math.ceil(left / 1000) + ' s';
+    };
+    upd(); timer = setInterval(upd, 250);
+  }
+  async function answer(i) {
+    if (sending) return;
+    sending = true;
+    if (navigator.vibrate) navigator.vibrate(30);
+    renderSent(i); lastKey = 'sent' + st.qIndex;
+    try { await call(`/games/${pin}/answer`, { method: 'POST', body: { playerId: me.playerId, choice: i } }); }
+    catch (e) { /* te laat of al beantwoord: de volgende poll laat de uitslag zien */ }
+    sending = false;
+  }
+  function render() {
+    if (!st.me) { localStorage.removeItem('kq:p:' + pin); me = null; return renderJoin(st.phase === 'final' ? 'Dit spel is al afgelopen.' : ''); }
+    let key = st.phase + ':' + st.qIndex;
+    if (st.phase === 'question' && st.me.answered) key = 'sent' + st.qIndex;
+    if (st.phase === 'lobby') key += ':' + st.playerCount;
+    if (key === lastKey) return;
+    lastKey = key;
+    if (st.phase === 'lobby') renderWait();
+    else if (st.phase === 'question') st.me.answered ? (st.me.last ? renderSent(st.me.last.choice) : null) : renderQuestion();
+    else if (st.phase === 'reveal') renderResult();
+    else if (st.phase === 'leaderboard') renderStand();
+    else if (st.phase === 'final') renderFinal();
+  }
+  let pollT = null;
+  async function poll() {
+    clearTimeout(pollT);
+    if (!pin || !me) return;
+    try {
+      st = await call(`/games/${pin}?player=${encodeURIComponent(me.playerId)}`);
+      render();
+    } catch (e) {
+      if (e.status === 404) { localStorage.removeItem('kq:p:' + pin); return renderGone(e.message); }
+    }
+    pollT = setTimeout(poll, st && st.phase === 'final' ? 8000 : 1000);
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
+
+  // start
+  (async () => {
+    if (pin && !me) { try { st = await call(`/games/${pin}`); } catch (e) { st = null; } return renderJoin(st ? '' : 'Spel niet gevonden. Controleer de spelcode.'); }
+    if (!pin) return renderJoin('');
+    poll();
+  })();
+})();
+</script>
+</body>
+</html>

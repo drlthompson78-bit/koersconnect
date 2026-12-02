@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#003B8D">
+<meta name="robots" content="noindex">
+<title>KoersQuiz – spelleider</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kq.css">
+<style>
+/* ---------- beheer ---------- */
+.ahead{background:var(--navy);color:#fff;position:relative;overflow:hidden}
+.ahead .in-wrap{position:relative;max-width:1280px;margin:0 auto;height:84px;display:flex;align-items:center;gap:22px;padding:0 28px}
+.ahead nav{display:flex;gap:4px}
+.ahead nav button{border:0;background:transparent;color:var(--teal-l);font-weight:700;font-size:16px;padding:10px 14px;border-radius:12px}
+.ahead nav button[aria-current="page"]{color:#fff;background:rgba(255,255,255,.1)}
+main.admin{max-width:1280px;margin:0 auto;padding:28px;display:flex;flex-direction:column;gap:22px}
+.card{background:#fff;border-radius:24px;box-shadow:0 6px 20px rgba(0,59,141,.08)}
+h1.page{margin:0;font-size:38px;font-weight:900;color:var(--navy);letter-spacing:-.02em}
+.qlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.qitem{padding:18px;display:flex;flex-direction:column;gap:12px}
+.row{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1.2fr) minmax(0,.7fr) minmax(0,1.4fr) minmax(0,.9fr) auto;gap:14px;align-items:center;padding:14px 22px;border-top:1px solid var(--line)}
+.row.th{border-top:0;background:#F7F9FB;font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted2);border-radius:24px 24px 0 0}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
+.status i{width:8px;height:8px;border-radius:4px}
+.drop{border:3px dashed #9FC7D9;border-radius:28px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:48px 24px;transition:background .2s,border-color .2s}
+.drop.over{background:#EAF7F8;border-color:var(--teal)}
+.ed{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}
+.ed aside{flex:1 1 340px;max-width:420px;display:flex;flex-direction:column;overflow:hidden;max-height:calc(100vh - 220px);position:sticky;top:20px}
+.ed section{flex:999 1 560px;min-width:0;padding:24px 26px;display:flex;flex-direction:column;gap:16px}
+.qbtn{all:unset;cursor:pointer;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px}
+.qbtn.sel{background:#EAF7F8}
+.qbtn .n{flex:none;width:32px;height:32px;border-radius:10px;background:var(--bg);color:var(--muted);font-size:14px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.qbtn.sel .n{background:var(--navy);color:#fff}
+.qbtn.miss .n{background:#FFF4DD;color:#9A5B00}
+.qbtn .t{flex:1;min-width:0;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arow{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 10px;border-radius:18px;border:2px solid var(--line);background:#fff}
+.arow.ok{border-color:var(--teal)}
+.arow .tile{flex:none;width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center}
+.arow input{flex:1;min-width:0;border:0;background:transparent;font-weight:700;font-size:18px;outline:none}
+.mark{flex:none;width:44px;height:44px;border-radius:22px;border:2px solid #C5D0DC;background:#fff;color:#C5D0DC;display:flex;align-items:center;justify-content:center}
+.arow.ok .mark{background:var(--teal-d);border-color:var(--teal-d);color:#fff}
+.pill-sel{display:flex;align-items:center;gap:8px;height:42px;padding:0 12px;border-radius:12px;background:var(--bg);font-size:14px;font-weight:700;color:var(--muted)}
+.pill-sel select{border:0;background:transparent;font-weight:800;color:var(--navy)}
+
+/* ---------- speelscherm ---------- */
+#stage{position:fixed;inset:0;background:#00306F;z-index:50;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#board{width:1440px;height:810px;position:relative;overflow:hidden;flex:none;transform-origin:50% 50%;font-family:Figtree,system-ui,sans-serif}
+.b-navy{background:var(--navy);color:#fff}
+.b-light{background:var(--bg);color:var(--ink)}
+.ghead{height:84px;flex:none;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 40px;position:relative;overflow:hidden}
+.full{position:absolute;inset:0;display:flex;flex-direction:column}
+.gtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.gtiles .tile{display:flex;align-items:center;gap:20px;padding:0 26px;height:112px}
+.gtiles .tile .txt{position:relative;flex:1;font-size:32px;font-weight:800;line-height:1.15}
+.gtiles.rev .tile{height:92px}.gtiles.rev .tile .txt{font-size:28px}
+.gtiles .tile.dim{opacity:.35}
+.chipP{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:16px}
+.chipP span.av{flex:none;width:38px;height:38px;border-radius:12px;color:var(--navy);font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.bar{transform-origin:50% 100%;animation:kqGrow .9s cubic-bezier(.2,.8,.2,1) both}
+.rise{animation:kqRise .9s cubic-bezier(.2,.8,.2,1) both}
+.gbtn{position:absolute;right:40px;bottom:36px}
+.exit{position:absolute;left:16px;bottom:14px;z-index:5;opacity:.35;transition:opacity .2s}
+.exit:hover,.exit:focus-visible{opacity:1}
+</style>
+</head>
+<body>
+<div id="admin"></div>
+<div id="stage" hidden><div id="board"></div></div>
+<script src="kq-assets.js"></script>
+<script src="kq.js"></script>
+<script src="lib/qrcode.js"></script>
+<script>
+(() => {
+const { call, esc, icon, badge, rose, logo, fmt, initials, confetti, I, NAMES } = KQ;
+const adminEl = document.getElementById('admin');
+const stage = document.getElementById('stage');
+const board = document.getElementById('board');
+let data = { quizzes: [], games: [] };
+let edit = null; // { id, title, questions, sel, source }
+
+// ================= BEHEER =================
+function shell(active, inner) {
+  adminEl.innerHTML = `
+  <header class="ahead">${rose(300, 'right:-60px;top:-110px')}
+    <div class="in-wrap">
+      <button onclick="KQH.list()" aria-label="KoersQuiz – mijn quizzen" style="all:unset;cursor:pointer;display:flex">${logo(180)}</button>
+      <nav aria-label="Beheer"><button ${active === 'list' ? 'aria-current="page"' : ''} onclick="KQH.list()">Mijn quizzen</button><button ${active === 'upload' ? 'aria-current="page"' : ''} onclick="KQH.upload()">Vragen laden</button></nav>
+      <span style="flex:1"></span>
+      ${active !== 'login' ? `<button class="btn btn-glass" style="height:44px;font-size:15px" onclick="KQH.logout()">${icon(I.logout, 18)}Uitloggen</button>` : ''}
+    </div>
+  </header>
+  <main class="admin in">${inner}</main>`;
+}
+
+function login(msg) {
+  shell('login', `
+    <div class="card" style="max-width:460px;margin:40px auto;padding:30px;display:flex;flex-direction:column;gap:16px">
+      <h1 class="page" style="font-size:30px">Spelleider</h1>
+      <p style="margin:0;color:var(--muted);font-size:16px;line-height:1.5">Vul de beheercode in om quizzen te maken en te starten.</p>
+      <form id="lf" style="display:flex;flex-direction:column;gap:12px">
+        <label class="label" for="code">Beheercode</label>
+        <input id="code" class="field" autocomplete="off" autocapitalize="characters" placeholder="KOERS-0000">
+        ${msg ? `<p class="err" role="alert" style="margin:0">${esc(msg)}</p>` : ''}
+        <button class="btn btn-navy" type="submit">Inloggen ${icon(I.next, 20, 2.4)}</button>
+      </form>
+    </div>`);
+  document.getElementById('lf').onsubmit = async (e) => {
+    e.preventDefault();
+    localStorage.setItem('kq:admin', document.getElementById('code').value.trim().toUpperCase());
+    try { const r = await call('/auth', { method: 'POST' }); if (!r.ok) throw 0; list(); }
+    catch { localStorage.removeItem('kq:admin'); login('Deze code klopt niet.'); }
+  };
+}
+
+async function list() {
+  location.hash = '';
+  try { data = await call('/quizzes'); } catch (e) { if (e.status === 401) return login(); data = { quizzes: [], games: [] }; }
+  const qz = data.quizzes, gm = data.games;
+  const date = (t) => new Date(t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' });
+  shell('list', `
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap">
+      <div><p style="margin:0 0 4px;font-size:16px;font-weight:700;color:var(--teal-d)">Spelleider</p><h1 class="page">Mijn quizzen</h1></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-soft" style="height:52px" onclick="KQH.newManual()">${icon(I.plus, 20, 2.2)}Zelf vragen maken</button><button class="btn btn-navy" onclick="KQH.upload()">${icon(I.pdf, 20)}Nieuwe quiz uit pdf</button></div>
+    </div>
+    <section style="display:flex;flex-direction:column;gap:12px">
+      <h2 style="margin:0;font-size:20px;font-weight:800;color:var(--navy)">Klaar om te spelen</h2>
+      ${qz.length ? `<div class="qlist">${qz.map((q) => `
+        <article class="card qitem">
+          <div style="display:flex;gap:14px;align-items:center"><span style="flex:none;width:46px;height:46px;border-radius:14px;background:var(--teal-l);display:flex;align-items:center;justify-content:center;color:var(--navy)">${icon(I.trophy, 22)}</span>
+            <span style="min-width:0"><span style="display:block;font-size:18px;font-weight:800;line-height:1.2">${esc(q.title)}</span><span style="font-size:14px;color:var(--muted)">${q.count} vragen · bijgewerkt ${date(q.updated_at)}</span></span></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-navy" style="height:44px;font-size:15px" onclick="KQH.start('${q.id}')">${icon(I.play, 18)}Start spel</button>
+            <button class="btn btn-soft" onclick="KQH.open('${q.id}')">${icon(I.edit, 18)}Bewerken</button>
+            <button class="btn btn-danger" aria-label="Verwijder ${esc(q.title)}" onclick="KQH.del('${q.id}')">${icon(I.trash, 18)}</button>
+          </div>
+        </article>`).join('')}</div>` : `<div class="card" style="padding:26px;color:var(--muted)">Nog geen quizzen. Laad vragen uit een pdf of maak ze zelf.</div>`}
+    </section>
+    <section style="display:flex;flex-direction:column;gap:12px">
+      <h2 style="margin:0;font-size:20px;font-weight:800;color:var(--navy)">Eerdere spellen</h2>
+      <div class="card" style="overflow-x:auto"><div style="min-width:860px">
+        <div class="row th"><span>Quiz</span><span>Datum</span><span>Spelers</span><span>Winnaar</span><span>Status</span><span></span></div>
+        ${gm.length ? gm.map((g) => {
+          const live = g.phase !== 'final';
+          return `<div class="row"><span style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(g.title)}</span><span style="color:var(--muted)">${date(g.created_at)}</span><span style="font-weight:700">${g.players}</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${live ? '—' : esc(g.winner || '—')}</span>
+          <span class="status" style="color:${live ? '#9A5B00' : 'var(--teal-d)'}"><i style="background:${live ? '#F2B33D' : 'var(--teal)'}"></i>${live ? 'Bezig' : 'Afgelopen'}</span>
+          <span style="display:flex;gap:8px;justify-content:flex-end">${live ? `<button class="btn btn-soft" onclick="KQH.resume('${g.pin}','${g.hostKey}')">${icon(I.play, 18)}Hervat</button>` : `<button class="btn btn-soft" onclick="KQH.results('${g.pin}')">${icon(I.chart, 18)}Uitslag</button><button class="btn btn-soft" onclick="KQH.start('${g.quiz_id}')">${icon(I.replay, 18)}Opnieuw</button>`}</span></div>`;
+        }).join('') : `<div class="row" style="color:var(--muted)"><span>Nog geen spellen gespeeld.</span></div>`}
+      </div></div>
+    </section>`);
+}
+
+// ---------- upload & parse ----------
+function upload(msg) {
+  shell('upload', `
+    <div><h1 class="page">Vragen laden uit pdf</h1></div>
+    <div style="display:flex;gap:22px;flex-wrap:wrap;align-items:stretch">
+      <div style="flex:999 1 560px;display:flex;flex-direction:column;gap:16px">
+        <label id="drop" class="drop" for="file">
+          <span style="position:relative;width:96px;height:110px;border-radius:16px;background:var(--teal-l);display:flex;align-items:center;justify-content:center;color:var(--navy)">${icon(I.up, 46, 1.8)}<span style="position:absolute;bottom:-10px;right:-16px;padding:4px 10px;border-radius:8px;background:var(--navy);color:#fff;font-size:14px;font-weight:900">PDF</span></span>
+          <span style="font-size:24px;font-weight:900;color:var(--navy)">Sleep je pdf met vragen hierheen</span>
+          <span style="font-size:16px;color:var(--muted)">of klik om een bestand te kiezen</span>
+          <span id="ustat" style="font-size:15px;font-weight:700;color:var(--teal-d)" aria-live="polite"></span>
+          ${msg ? `<span class="err" role="alert">${esc(msg)}</span>` : ''}
+        </label>
+        <input id="file" type="file" accept="application/pdf,.pdf" class="sr">
+        <details class="card" style="padding:18px 20px">
+          <summary style="cursor:pointer;font-weight:800;color:var(--navy)">Of plak je vragen als tekst</summary>
+          <textarea id="paste" rows="8" class="field" style="height:auto;padding:12px 14px;margin-top:12px;font-weight:600;font-size:15px;line-height:1.5" placeholder="1. Welke rivier stroomt door Rotterdam?&#10;A. De Nieuwe Maas *&#10;B. De Rijn&#10;C. De IJssel&#10;D. De Schelde"></textarea>
+          <button class="btn btn-navy" style="margin-top:12px" onclick="KQH.fromPaste()">Vragen herkennen ${icon(I.next, 20, 2.4)}</button>
+        </details>
+      </div>
+      <aside class="b-navy" style="flex:1 1 320px;max-width:420px;border-radius:28px;padding:28px;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:18px">
+        ${rose(420, 'right:-170px;bottom:-170px')}
+        <p style="position:relative;margin:0;font-size:14px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--teal-l)">Zo herkent KoersQuiz je vragen</p>
+        ${[['Nummer elke vraag', '1. 2. 3. aan het begin van de regel.'], ['Twee tot vier antwoorden', 'Onder de vraag, met A. B. C. en D.'], ['Markeer het goede antwoord', 'Zet een * achter het antwoord, of een regel "Antwoord: B". Vergeten? Dan kies je het straks zelf.'], ['Tekst, geen scan', 'Een gescande pdf (foto) kan niet gelezen worden.']]
+          .map(([a, b]) => `<div style="position:relative;display:flex;gap:12px"><span style="flex:none;width:28px;height:28px;border-radius:9px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;color:var(--teal-l)">${icon(I.check, 16, 2.6)}</span><span><b style="display:block;font-size:16px">${a}</b><span style="font-size:14px;color:var(--teal-l);line-height:1.4">${b}</span></span></div>`).join('')}
+      </aside>
+    </div>`);
+  const drop = document.getElementById('drop'), file = document.getElementById('file');
+  ['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', (e) => { const f = e.dataTransfer.files[0]; if (f) readPdf(f); });
+  file.onchange = () => file.files[0] && readPdf(file.files[0]);
+}
+
+let pdfjsReady = null;
+function loadPdfJs() {
+  if (pdfjsReady) return pdfjsReady;
+  pdfjsReady = new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'lib/pdf.min.js';
+    s.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.min.js'; res(window.pdfjsLib); };
+    s.onerror = () => { pdfjsReady = null; rej(new Error('Pdf-lezer kon niet laden')); };
+    document.head.appendChild(s);
+  });
+  return pdfjsReady;
+}
+async function readPdf(f) {
+  const stat = document.getElementById('ustat');
+  if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') return upload('Kies een pdf-bestand.');
+  if (f.size > 20 * 1024 * 1024) return upload('Dit bestand is groter dan 20 MB.');
+  try {
+    stat.textContent = 'Pdf lezen…';
+    const lib = await loadPdfJs();
+    const doc = await lib.getDocument({ data: await f.arrayBuffer() }).promise;
+    const lines = [];
+    for (let p = 1; p <= doc.numPages; p++) {
+      stat.textContent = `Pagina ${p} van ${doc.numPages} lezen…`;
+      const tc = await (await doc.getPage(p)).getTextContent();
+      const rows = [];
+      for (const it of tc.items) {
+        if (!it.str) continue;
+        const y = it.transform[5], x = it.transform[4];
+        let r = rows.find((r) => Math.abs(r.y - y) < 3);
+        if (!r) rows.push((r = { y, parts: [] }));
+        r.parts.push({ x, s: it.str });
+      }
+      rows.sort((a, b) => b.y - a.y).forEach((r) => lines.push(r.parts.sort((a, b) => a.x - b.x).map((p) => p.s).join(' ').replace(/\s+/g, ' ')));
+    }
+    const qs = parse(lines);
+    if (!qs.length) return upload('Er zijn geen vragen herkend. Controleer of de vragen genummerd zijn en de antwoorden A, B, C, D hebben.');
+    openEditor({ id: null, title: f.name.replace(/\.pdf$/i, '').replace(/[-_]+/g, ' '), questions: qs, source: f.name });
+  } catch (e) { upload('Deze pdf kon niet gelezen worden. ' + (e.message || '')); }
+}
+function parse(lines) {
+  const out = []; let cur = null, lastAns = false;
+  const star = /\s*(\*+|\((goed|juist|correct)\)|✓|✔)\s*$/i;
+  for (let line of lines) {
+    line = String(line).replace(/ /g, ' ').trim();
+    if (!line) continue;
+    const a = line.match(/^\(?([A-Da-d])\s*[\.\):]\s*(.+)$/);
+    const k = line.match(/^(?:goede?\s+)?(?:antwoord|juist|correct)\s*[:=]\s*\(?([A-Da-d])\b/i);
+    const q = line.match(/^(?:vraag\s*)?(\d{1,2})\s*[\.\):]\s*(.+)$/i);
+    if (k && cur) { cur.correct = 'ABCD'.indexOf(k[1].toUpperCase()); lastAns = false; }
+    else if (a && cur && cur.answers.length < 4 && 'ABCD'.indexOf(a[1].toUpperCase()) === cur.answers.length) {
+      let t = a[2];
+      if (star.test(t)) { cur.correct = cur.answers.length; t = t.replace(star, ''); }
+      cur.answers.push(t.trim()); lastAns = true;
+    } else if (q) { cur = { text: q[2].trim(), answers: [], correct: -1, time: 20, points: 'standaard' }; out.push(cur); lastAns = false; }
+    else if (cur) {
+      if (lastAns) cur.answers[cur.answers.length - 1] += ' ' + line;
+      else if (!cur.answers.length) cur.text += ' ' + line;
+    }
+  }
+  return out.filter((q) => q.answers.length >= 2).map((q) => ({ ...q, text: q.text.slice(0, 240), answers: q.answers.map((x) => x.slice(0, 90)) }));
+}
+
+// ---------- editor ----------
+function openEditor(e) { edit = { sel: 0, ...e }; if (!edit.questions.length) edit.questions.push(blankQ()); renderEditor(); }
+const blankQ = () => ({ text: '', answers: ['', '', '', ''], correct: -1, time: 20, points: 'standaard' });
+function renderEditor(msg) {
+  const e = edit, q = e.questions[e.sel];
+  while (q.answers.length < 4) q.answers.push('');
+  const miss = e.questions.filter((x) => x.correct < 0).length;
+  shell('upload', `
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+      <div><p style="margin:0 0 4px;font-size:15px;font-weight:700;color:var(--teal-d)">${e.source ? 'Uit ' + esc(e.source) : e.id ? 'Quiz bewerken' : 'Nieuwe quiz'}</p><h1 class="page" style="font-size:32px">Vragen controleren</h1></div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        ${miss ? `<span style="display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px;border-radius:12px;background:#FFF4DD;color:#9A5B00;font-size:15px;font-weight:700">${icon(I.alert, 18)}${miss === 1 ? '1 vraag' : miss + ' vragen'} zonder goed antwoord</span>` : ''}
+        <button class="btn btn-soft" style="height:52px" onclick="KQH.save(false)">Opslaan</button>
+        <button class="btn btn-navy" onclick="KQH.save(true)" ${miss ? 'disabled title="Kies eerst bij elke vraag het goede antwoord"' : ''}>${icon(I.play, 18)}Opslaan en spelen</button>
+      </div>
+    </div>
+    ${msg ? `<p class="err" role="alert" style="margin:0">${esc(msg)}</p>` : ''}
+    <div class="ed">
+      <aside class="card">
+        <div style="padding:18px 20px 12px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px">
+          <label class="label" for="qtitle" style="font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted2)">Naam van de quiz</label>
+          <input id="qtitle" value="${esc(e.title)}" style="border:0;font-weight:800;font-size:20px;color:var(--navy);outline:none;background:transparent" oninput="KQH.edTitle(this.value)">
+          <span style="font-size:14px;color:var(--muted)">${e.questions.length} vragen</span>
+        </div>
+        <div id="ql" style="flex:1;overflow-y:auto;padding:8px">${e.questions.map((x, i) => `<button class="qbtn ${i === e.sel ? 'sel' : ''} ${x.correct < 0 ? 'miss' : ''}" onclick="KQH.sel(${i})"><span class="n">${i + 1}</span><span class="t">${esc(x.text || 'Nieuwe vraag')}</span></button>`).join('')}</div>
+        <div style="padding:12px;border-top:1px solid var(--line)"><button class="qbtn" style="justify-content:center;border:2px dashed #C5D0DC;height:48px;font-weight:800;color:var(--navy)" onclick="KQH.addQ()">${icon(I.plus, 18, 2.2)}Vraag toevoegen</button></div>
+      </aside>
+      <section class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <span style="font-size:15px;font-weight:800;color:var(--teal-d)">Vraag ${e.sel + 1} van ${e.questions.length}</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <label class="pill-sel">${icon(I.clock, 18)}Tijd<select onchange="KQH.edQ('time', +this.value)">${[10, 20, 30, 60].map((t) => `<option value="${t}" ${q.time === t ? 'selected' : ''}>${t} s</option>`).join('')}</select></label>
+            <label class="pill-sel">Punten<select onchange="KQH.edQ('points', this.value)">${[['standaard', 'Standaard'], ['dubbel', 'Dubbel'], ['geen', 'Geen']].map(([v, l]) => `<option value="${v}" ${q.points === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+            <button class="btn btn-danger" aria-label="Vraag verwijderen" onclick="KQH.delQ()">${icon(I.trash, 18)}</button>
+          </div>
+        </div>
+        <label for="qtext" class="sr">Vraag</label>
+        <textarea id="qtext" rows="2" maxlength="240" placeholder="Typ hier de vraag" style="width:100%;min-height:96px;padding:16px 18px;border-radius:18px;background:var(--bg);border:2px solid var(--line);font-weight:800;font-size:24px;line-height:1.25;color:var(--navy);resize:vertical;outline:none" oninput="KQH.edQ('text', this.value, true)">${esc(q.text)}</textarea>
+        <p style="margin:0;font-size:14px;font-weight:700;color:var(--muted)">Tik op het rondje bij het goede antwoord. Laat een antwoord leeg voor maar twee of drie keuzes.</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px">
+          ${q.answers.map((a, i) => `<div class="arow ${q.correct === i ? 'ok' : ''}"><span class="tile t${i}">${badge(i, 40)}</span><input value="${esc(a)}" maxlength="90" placeholder="Antwoord ${NAMES[i]}" aria-label="Antwoord ${NAMES[i]}" oninput="KQH.edA(${i}, this.value)"><button class="mark" aria-label="Markeer als goed antwoord" aria-pressed="${q.correct === i}" onclick="KQH.mark(${i})">${icon(I.check, 22, 3)}</button></div>`).join('')}
+        </div>
+        <div style="display:flex;justify-content:space-between;gap:10px;margin-top:6px">
+          <button class="btn btn-soft" onclick="KQH.sel(${Math.max(0, e.sel - 1)})" ${e.sel === 0 ? 'disabled' : ''}>Vorige</button>
+          <button class="btn btn-navy" style="height:44px;font-size:15px" onclick="KQH.sel(${Math.min(e.questions.length - 1, e.sel + 1)})" ${e.sel === e.questions.length - 1 ? 'disabled' : ''}>Volgende</button>
+        </div>
+      </section>
+    </div>`);
+}
+async function save(play) {
+  const e = edit;
+  const questions = e.questions.map((q) => ({ ...q, answers: q.answers.map((a) => a.trim()).filter(Boolean) }))
+    .filter((q) => q.text.trim() && q.answers.length >= 2);
+  if (!questions.length) return renderEditor('Voeg minstens één vraag met twee antwoorden toe.');
+  try {
+    const r = await call('/quizzes', { method: 'POST', body: { id: e.id, title: e.title, questions } });
+    e.id = r.id;
+    if (play) start(r.id); else list();
+  } catch (err) { renderEditor(err.message); }
+}
+
+// ================= SPEL =================
+let G = null; // { pin, hostKey, st, key, pollT, timer }
+function fit() { const s = Math.min(innerWidth / 1440, innerHeight / 810); board.style.transform = `scale(${s})`; }
+addEventListener('resize', fit);
+
+async function start(quizId) {
+  try { const r = await call('/games', { method: 'POST', body: { quizId } }); enterGame(r.pin, r.hostKey); }
+  catch (e) { alert(e.message); }
+}
+function enterGame(pin, hostKey) {
+  if (hostKey) localStorage.setItem('kq:h:' + pin, hostKey);
+  G = { pin, hostKey: hostKey || localStorage.getItem('kq:h:' + pin), st: null, key: '' };
+  location.hash = 'spel=' + pin;
+  stage.hidden = false; adminEl.hidden = true; fit();
+  if (document.documentElement.requestFullscreen && G.hostKey) document.documentElement.requestFullscreen().catch(() => {});
+  gpoll();
+}
+function leaveGame() {
+  clearTimeout(G && G.pollT); clearInterval(G && G.timer);
+  G = null; stage.hidden = true; adminEl.hidden = false;
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  list();
+}
+async function gpoll() {
+  if (!G) return;
+  clearTimeout(G.pollT);
+  try { G.st = await call(`/games/${G.pin}${G.hostKey ? '?host=' + G.hostKey : ''}`); grender(); }
+  catch (e) { if (e.status === 404) { alert(e.message); return leaveGame(); } }
+  if (G) G.pollT = setTimeout(gpoll, G.st && G.st.phase === 'final' ? 10000 : 1000);
+}
+async function act(action) {
+  if (!G || !G.hostKey) return;
+  try { G.st = await call(`/games/${G.pin}/action`, { method: 'POST', body: { hostKey: G.hostKey, action } }); grender(); } catch (e) { alert(e.message); }
+}
+const pinFmt = (p) => p.replace(/(\d{3})(\d{3})/, '$1 $2');
+const joinUrl = () => `${location.origin}/quiz/?pin=${G.pin}`;
+const hdr = (center) => `<header class="ghead">${rose(300, 'right:-60px;top:-110px')}<div style="position:relative">${logo(170)}</div><p style="position:relative;margin:0;font-size:22px;font-weight:800">${center}</p><div style="position:relative;display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600;color:var(--teal-l)">Spelcode <span style="font-size:22px;font-weight:800;color:#fff;letter-spacing:.04em">${pinFmt(G.pin)}</span></div></header>`;
+const exitBtn = () => `<button class="exit btn btn-glass" style="height:40px;font-size:14px" onclick="KQH.leave()">${icon(I.back, 16)}Beheer</button>`;
+const isHost = () => !!G.hostKey;
+
+function grender() {
+  const s = G.st;
+  let key = s.phase + ':' + s.qIndex;
+  if (key !== G.key) { G.key = key; clearInterval(G.timer); draw[s.phase](s); }
+  else if (draw['upd_' + s.phase]) draw['upd_' + s.phase](s);
+}
+const draw = {
+  lobby(s) {
+    board.className = 'b-navy';
+    board.innerHTML = `<div class="full">
+      ${rose(900, 'right:-260px;top:-150px')}
+      <header style="position:relative;display:flex;align-items:center;justify-content:space-between;padding:36px 56px 0">${logo(210)}
+        <span style="font-size:20px;font-weight:700;color:var(--teal-l)">${esc(s.title)} · ${s.total} vragen</span></header>
+      <main style="position:relative;flex:1;display:flex;gap:48px;padding:32px 56px 48px;min-height:0">
+        <section style="flex:none;width:440px;background:#fff;border-radius:32px;padding:32px;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:18px;box-shadow:0 24px 60px rgba(0,20,60,.35)">
+          <p style="margin:0;font-size:15px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--teal-d)">Doe mee met je telefoon</p>
+          <div style="position:relative;width:300px;height:300px;padding:18px;border-radius:24px;background:var(--bg)"><div id="qr" style="width:264px;height:264px"></div>
+            <span style="position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:16px;background:#fff;display:flex;align-items:center;justify-content:center"><span style="width:46px;height:44px">${window.KQ_COMPASS}</span></span></div>
+          <p style="margin:0;font-size:18px;color:var(--muted);text-align:center;line-height:1.4">Scan de code met je camera<br>of ga naar <b style="color:var(--navy)">${esc(location.host)}/quiz</b></p>
+          <div style="width:100%;height:1px;background:var(--line)"></div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:2px"><span style="font-size:15px;font-weight:700;color:var(--muted2)">Spelcode</span><span style="font-size:64px;font-weight:900;letter-spacing:.06em;color:var(--navy);line-height:1">${pinFmt(G.pin)}</span></div>
+        </section>
+        <section style="flex:1;min-width:0;display:flex;flex-direction:column;gap:22px">
+          <h1 style="margin:0;font-size:58px;font-weight:900;letter-spacing:-.02em;line-height:1.05">${esc(s.title)}</h1>
+          <div style="display:flex;align-items:center;gap:12px;font-size:22px;font-weight:800"><span class="pulse"></span>Wachten op collega's <span id="pc" style="font-weight:600;color:var(--teal-l)"></span></div>
+          <div id="pl" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-content:start;flex:1;min-height:0;overflow:hidden"></div>
+          ${isHost() ? `<div style="display:flex;justify-content:flex-end;gap:14px"><button id="startB" class="btn btn-white" style="height:60px;font-size:20px;padding:0 28px" onclick="KQH.act('start')">Start de quiz ${icon(I.play, 22)}</button></div>` : ''}
+        </section>
+      </main>${exitBtn()}</div>`;
+    const qr = qrcode(0, 'H'); qr.addData(joinUrl()); qr.make();
+    document.getElementById('qr').innerHTML = qr.createSvgTag({ cellSize: 8, margin: 0, scalable: true }).replace('<svg ', '<svg style="width:264px;height:264px;display:block" ').replace(/fill="black"/g, 'fill="#003B8D"').replace(/fill="white"/g, 'fill="#F4F7FA"');
+    G.shown = 0; this.upd_lobby(s);
+  },
+  upd_lobby(s) {
+    const pl = document.getElementById('pl'); if (!pl) return;
+    document.getElementById('pc').textContent = `· ${s.playerCount} ${s.playerCount === 1 ? 'doet' : 'doen'} mee`;
+    const cols = ['#C9EEF0', '#FFFFFF', '#F2B33D'];
+    const names = (s.players || []).slice(-28);
+    pl.innerHTML = names.map((n, i) => `<div class="chipP glass" ${i >= G.shown ? 'style="animation:kqPop .4s both"' : ''}><span class="av" style="background:${cols[i % 3]}">${esc(initials(n))}</span><span style="font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(n)}</span></div>`).join('');
+    G.shown = names.length;
+    const b = document.getElementById('startB'); if (b) b.disabled = !s.playerCount;
+  },
+  question(s) {
+    board.className = 'b-light';
+    const q = s.question;
+    board.innerHTML = `<div class="full">${hdr(`Vraag ${s.qIndex + 1} van ${s.total}`)}
+      <main class="in" style="flex:1;display:flex;flex-direction:column;gap:26px;padding:30px 40px 36px;min-height:0">
+        <div style="background:#fff;border-radius:26px;padding:26px 40px;box-shadow:0 6px 20px rgba(0,59,141,.08);display:flex;align-items:center;justify-content:center;min-height:128px">
+          <h1 style="margin:0;font-size:${q.text.length > 90 ? 38 : 46}px;font-weight:900;color:var(--navy);text-align:center;line-height:1.15">${esc(q.text)}</h1></div>
+        <div style="flex:1;display:flex;align-items:center;justify-content:space-between;min-height:0">
+          <div style="position:relative;width:150px;height:150px">
+            <svg width="150" height="150" viewBox="0 0 150 150" aria-hidden="true" style="position:absolute;inset:0;transform:rotate(-90deg)"><circle cx="75" cy="75" r="64" fill="#fff" stroke="#E3E9F0" stroke-width="12"/><circle id="ring" cx="75" cy="75" r="64" fill="none" stroke="#2CAAAE" stroke-width="12" stroke-linecap="round" stroke-dasharray="402.1" stroke-dashoffset="0" style="transition:stroke-dashoffset .25s linear"/></svg>
+            <div role="timer" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><span id="sec" style="font-size:52px;font-weight:900;color:var(--navy);line-height:1"></span><span style="font-size:14px;font-weight:700;color:var(--muted2)">seconden</span></div>
+          </div>
+          <div style="position:relative;width:300px;height:210px;border-radius:26px;background:var(--navy);overflow:hidden;box-shadow:0 14px 34px rgba(0,59,141,.22)">${rose(330, 'left:-15px;top:-50px')}</div>
+          <div style="width:150px;display:flex;flex-direction:column;align-items:center;gap:4px"><span id="ans" style="font-size:52px;font-weight:900;color:var(--navy);line-height:1">0</span><span style="font-size:16px;font-weight:700;color:var(--muted2)">van ${s.playerCount} antwoorden</span>
+            ${isHost() ? `<button class="btn btn-soft" style="margin-top:10px;height:40px" onclick="KQH.act('reveal')">Stop tijd</button>` : ''}</div>
+        </div>
+        <div class="gtiles pop">${q.answers.map((a, i) => `<div class="tile t${i}">${badge(i, 60)}<span class="txt">${esc(a)}</span></div>`).join('')}</div>
+      </main>${exitBtn()}</div>`;
+    const end = Date.now() + s.remainingMs, total = q.time * 1000;
+    const tick = () => {
+      const left = Math.max(0, end - Date.now()), r = document.getElementById('ring'), sc = document.getElementById('sec');
+      if (!r) return;
+      r.style.strokeDashoffset = (402.1 * (1 - left / total)).toFixed(1);
+      r.style.stroke = left <= 5000 ? '#C94A2F' : '#2CAAAE';
+      sc.textContent = Math.ceil(left / 1000);
+    };
+    tick(); G.timer = setInterval(tick, 250);
+    this.upd_question(s);
+  },
+  upd_question(s) { const a = document.getElementById('ans'); if (a) a.textContent = s.answered || 0; },
+  reveal(s) {
+    board.className = 'b-light';
+    const q = s.question, c = s.reveal.correct, counts = s.reveal.counts, max = Math.max(1, ...counts), tot = counts.reduce((a, b) => a + b, 0);
+    const pct = s.playerCount ? Math.round((counts[c] / s.playerCount) * 100) : 0;
+    const last = s.qIndex + 1 >= s.total;
+    board.innerHTML = `<div class="full">${hdr(`Vraag ${s.qIndex + 1} van ${s.total}`)}
+      <main class="in" style="flex:1;display:flex;flex-direction:column;gap:24px;padding:28px 40px 36px;min-height:0">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:24px">
+          <h1 style="margin:0;font-size:34px;font-weight:900;color:var(--navy);line-height:1.2">${esc(q.text)}</h1>
+          ${isHost() ? `<button class="btn btn-navy" style="flex:none;height:56px;font-size:18px" onclick="KQH.act('next')">${last ? 'Eindstand' : 'Tussenstand'} ${icon(I.next, 22, 2.2)}</button>` : ''}
+        </div>
+        <div style="flex:1;display:flex;gap:28px;min-height:0">
+          <div class="card" style="flex:1;padding:26px 40px 20px;display:flex;gap:32px">
+            ${counts.map((n, i) => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;opacity:${i === c ? 1 : 0.4}">
+              <span style="font-size:30px;font-weight:900;color:var(--navy);display:flex;align-items:center;gap:6px">${i === c ? icon(I.check, 26, 3, '#177A7E') : ''}${n}</span>
+              <div class="bar tile t${i}" style="width:100%;height:${Math.max(14, Math.round((n / max) * 230))}px;border-radius:16px 16px 6px 6px;animation-delay:${i * 0.1}s"></div>
+              <span style="display:flex;align-items:center;gap:6px;font-size:15px;font-weight:800;color:var(--muted)">${icon(KQ.ARROWS[i], 18, 2.6)}${NAMES[i]}</span></div>`).join('')}
+          </div>
+          <aside class="b-navy" style="flex:none;width:360px;border-radius:26px;padding:28px;display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden">
+            ${rose(380, 'right:-150px;bottom:-150px')}
+            <p style="position:relative;margin:0;font-size:14px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--teal-l)">Het goede antwoord</p>
+            <p style="position:relative;margin:0;font-size:30px;font-weight:900;line-height:1.2">${esc(q.answers[c])}</p>
+            <div style="position:relative;margin-top:auto;display:flex;gap:10px">
+              <div class="glass" style="flex:1;border-radius:16px;padding:14px"><b style="display:block;font-size:30px">${pct}%</b><span style="font-size:14px;color:var(--teal-l);font-weight:600">had het goed</span></div>
+              <div class="glass" style="flex:1;border-radius:16px;padding:14px"><b style="display:block;font-size:30px">${s.reveal.fastestMs != null ? (s.reveal.fastestMs / 1000).toLocaleString('nl-NL', { maximumFractionDigits: 1 }) + ' s' : '—'}</b><span style="font-size:14px;color:var(--teal-l);font-weight:600">snelste goede</span></div>
+            </div>
+          </aside>
+        </div>
+        <div class="gtiles rev">${q.answers.map((a, i) => `<div class="tile t${i} ${i === c ? '' : 'dim'}">${badge(i, 56)}<span class="txt">${esc(a)}</span><span style="position:relative;flex:none;width:44px;height:44px;border-radius:22px;background:rgba(255,255,255,${i === c ? '.95' : '.25'});display:flex;align-items:center;justify-content:center">${icon(i === c ? I.check : I.x, 26, 2.8, i === c ? (i === 2 ? '#1D2B44' : 'currentColor') : 'currentColor')}</span></div>`).join('')}</div>
+      </main>${exitBtn()}</div>`;
+    board.querySelectorAll('.gtiles .tile:not(.dim) span:last-child svg').forEach((sv) => sv.setAttribute('stroke', ['#003B8D', '#177A7E', '#1D2B44', '#C94A2F'][c]));
+  },
+  leaderboard(s) {
+    board.className = 'b-navy';
+    const rows = (s.leaderboard || []).map((p, i) => {
+      const first = i === 0, mv = p.move > 0 ? [I.rUp, `${p.move} omhoog`] : p.move < 0 ? [I.rDown, `${-p.move} omlaag`] : [I.rSame, 'gelijk'];
+      return `<div class="${first ? '' : 'glass'}" style="display:flex;align-items:center;gap:20px;height:82px;padding:0 26px;border-radius:22px;${first ? 'background:#fff;color:var(--ink);box-shadow:0 14px 34px rgba(0,20,60,.3)' : ''}">
+        <span style="flex:none;width:48px;height:48px;border-radius:14px;${first ? 'background:var(--navy);color:#fff' : 'background:rgba(255,255,255,.14)'};font-size:22px;font-weight:900;display:flex;align-items:center;justify-content:center">${p.rank}</span>
+        <span style="flex:none;width:48px;height:48px;border-radius:24px;background:${['#C9EEF0', '#FFFFFF', '#F2B33D'][i % 3]};color:var(--navy);font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center">${esc(initials(p.name))}</span>
+        <span style="flex:1;font-size:26px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.name)}</span>
+        ${p.streak >= 3 ? `<span style="display:inline-flex;align-items:center;gap:6px;font-size:16px;font-weight:700;color:${first ? 'var(--teal-d)' : 'var(--teal-l)'}">${icon(I.flame, 18)}${p.streak} op rij</span>` : ''}
+        <span style="display:inline-flex;align-items:center;gap:4px;width:130px;font-size:15px;font-weight:700;color:${first ? 'var(--muted2)' : 'var(--teal-l)'}">${icon(mv[0], 20, 2.6)}${mv[1]}</span>
+        <span style="width:130px;text-align:right;font-size:30px;font-weight:900">${fmt(p.score)}</span></div>`;
+    }).join('');
+    board.innerHTML = `<div class="full">${rose(820, 'left:-300px;bottom:-330px')}
+      <header style="position:relative;display:flex;align-items:center;justify-content:space-between;padding:36px 56px 0">${logo(170)}<span style="font-size:20px;font-weight:700;color:var(--teal-l)">Na vraag ${s.qIndex + 1} van ${s.total}</span></header>
+      <main style="position:relative;flex:1;display:flex;flex-direction:column;gap:22px;padding:26px 220px 44px">
+        <h1 style="margin:0;font-size:56px;font-weight:900;letter-spacing:-.02em;text-align:center">Tussenstand</h1>
+        <div class="in" style="display:flex;flex-direction:column;gap:12px">${rows}</div>
+        ${isHost() ? `<div style="margin-top:auto;display:flex;justify-content:center;gap:14px"><button class="btn btn-glass" style="height:60px;font-size:18px" onclick="if(confirm('Quiz nu beëindigen?'))KQH.act('end')">${icon(I.trophy, 20)}Nu afronden</button><button class="btn btn-white" style="height:60px;font-size:20px;padding:0 28px" onclick="KQH.act('next')">Volgende vraag ${icon(I.next, 22, 2.2)}</button></div>` : ''}
+      </main>${exitBtn()}</div>`;
+  },
+  final(s) {
+    board.className = 'b-navy';
+    const lb = s.leaderboard || [];
+    const pod = (p, rank, h, d) => !p ? '<div style="width:300px"></div>' : `<div style="width:300px;display:flex;flex-direction:column;align-items:center;gap:14px">
+      <span style="width:${rank === 1 ? 104 : 84}px;height:${rank === 1 ? 104 : 84}px;border-radius:52px;background:${rank === 1 ? '#fff' : 'var(--teal-l)'};color:var(--navy);font-size:${rank === 1 ? 36 : 28}px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 6px rgba(255,255,255,.18)">${esc(initials(p.name))}</span>
+      <span style="font-size:${rank === 1 ? 30 : 24}px;font-weight:800;text-align:center">${esc(p.name)}</span><span style="font-size:20px;font-weight:700;color:var(--teal-l)">${fmt(p.score)} punten</span>
+      <div class="rise ${rank === 1 ? '' : 'glass'}" style="width:100%;height:${h}px;border-radius:24px 24px 0 0;${rank === 1 ? 'background:#fff;color:var(--navy)' : ''};display:flex;justify-content:center;padding-top:22px;animation-delay:${d}s"><span style="font-size:${rank === 1 ? 86 : 64}px;font-weight:900;line-height:1">${rank}</span></div></div>`;
+    board.innerHTML = `<div class="full">${rose(1000, 'left:220px;top:-360px')}<div id="cf" aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;overflow:hidden"></div>
+      <header style="position:relative;display:flex;align-items:center;justify-content:space-between;padding:36px 56px 0">${logo(170)}
+        <button class="btn btn-white" onclick="KQH.leave()">Terug naar beheer</button></header>
+      <div style="position:relative;text-align:center;padding-top:18px;display:flex;flex-direction:column;gap:6px"><p style="margin:0;font-size:20px;font-weight:700;color:var(--teal-l)">${esc(s.title)} · ${s.playerCount} deelnemers</p>
+        <h1 style="margin:0;font-size:58px;font-weight:900;letter-spacing:-.02em">${lb[0] ? 'Gefeliciteerd, ' + esc(lb[0].name.split(' ')[0]) + '!' : 'Einde van de quiz'}</h1></div>
+      <main style="position:relative;flex:1;display:flex;align-items:flex-end;justify-content:center;gap:28px">${pod(lb[1], 2, 190, 0.3)}${pod(lb[0], 1, 270, 0.6)}${pod(lb[2], 3, 140, 0)}</main></div>`;
+    confetti(document.getElementById('cf'), 46, 1440);
+  },
+};
+
+addEventListener('keydown', (e) => {
+  if (!G || !G.st || !isHost() || e.target.closest('input,textarea')) return;
+  if (![' ', 'Enter', 'ArrowRight'].includes(e.key)) return;
+  e.preventDefault();
+  const p = G.st.phase;
+  if (p === 'lobby' && G.st.playerCount) act('start');
+  else if (p === 'reveal' || p === 'leaderboard') act('next');
+});
+
+// ---------- public ----------
+window.KQH = {
+  list, upload, login, start, act, leave: leaveGame,
+  logout() { localStorage.removeItem('kq:admin'); login(); },
+  newManual() { openEditor({ id: null, title: 'Nieuwe quiz', questions: [blankQ()] }); },
+  async open(id) { try { const q = await call('/quizzes/' + id); openEditor({ id: q.id, title: q.title, questions: q.questions }); } catch (e) { alert(e.message); } },
+  async del(id) { if (!confirm('Deze quiz verwijderen? Eerdere uitslagen blijven bewaard.')) return; await call('/quizzes/' + id, { method: 'DELETE' }); list(); },
+  resume(pin, key) { enterGame(pin, key); },
+  results(pin) { enterGame(pin, null); },
+  fromPaste() { const qs = parse(document.getElementById('paste').value.split(/\r?\n/)); if (!qs.length) return upload('Er zijn geen vragen herkend in de tekst.'); openEditor({ id: null, title: 'Nieuwe quiz', questions: qs, source: 'geplakte tekst' }); },
+  save, sel(i) { edit.sel = i; renderEditor(); },
+  edTitle(v) { edit.title = v; },
+  edQ(k, v, live) { edit.questions[edit.sel][k] = v; if (live) { const b = document.querySelectorAll('#ql .qbtn .t')[edit.sel]; if (b) b.textContent = v || 'Nieuwe vraag'; } },
+  edA(i, v) { edit.questions[edit.sel].answers[i] = v; },
+  mark(i) { edit.questions[edit.sel].correct = i; renderEditor(); },
+  addQ() { edit.questions.push(blankQ()); edit.sel = edit.questions.length - 1; renderEditor(); },
+  delQ() { if (edit.questions.length === 1) return; edit.questions.splice(edit.sel, 1); edit.sel = Math.max(0, edit.sel - 1); renderEditor(); },
+};
+
+// ---------- start ----------
+(async () => {
+  const m = location.hash.match(/spel=(\d{6})/);
+  if (!localStorage.getItem('kq:admin')) return login();
+  try { const r = await call('/auth', { method: 'POST' }); if (!r.ok) return login(); } catch { return login(); }
+  if (m) enterGame(m[1], null); else list();
+})();
+})();
+</script>
+</body>
+</html>
