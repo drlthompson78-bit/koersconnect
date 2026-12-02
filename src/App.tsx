@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { TabBar } from './components/ui';
+import Splash from './components/Splash';
 import { useSettings } from './settings';
 import Vandaag from './screens/Vandaag';
 import Rooster from './screens/Rooster';
@@ -34,6 +35,7 @@ export default function App() {
 
   return (
     <div className="app">
+      <Splash />
       <Routes>
         <Route path="/" element={<Vandaag />} />
         <Route path="/rooster" element={<Rooster />} />
