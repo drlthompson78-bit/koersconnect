@@ -142,7 +142,7 @@ export async function onRequest({ request, env, params }) {
 
     // vaste QR-code: het spel dat nu loopt (laatste 6 uur, nog niet afgelopen)
     if (path[0] === 'live' && m === 'GET') {
-      const g = await env.DB.prepare("SELECT pin, title, phase FROM games WHERE phase != 'final' AND created_at > ? ORDER BY created_at DESC LIMIT 1")
+      const g = await env.DB.prepare("SELECT pin, title, phase FROM games WHERE phase NOT IN ('final', 'stopped') AND created_at > ? ORDER BY created_at DESC LIMIT 1")
         .bind(now() - 6 * 3600 * 1000).first();
       return J(g ? { pin: g.pin, title: g.title, phase: g.phase } : { pin: null });
     }
@@ -217,6 +217,7 @@ export async function onRequest({ request, env, params }) {
           if (p) return J({ playerId: p.id, name: p.name });
         }
         if (g.phase === 'final') return err('Dit spel is al afgelopen');
+        if (g.phase === 'stopped') return err('Deze quiz is gestopt');
         const name = String(b.name || '').replace(/\s+/g, ' ').trim().slice(0, 24);
         if (!name) return err('Vul je naam in');
         const taken = await env.DB.prepare('SELECT 1 FROM players WHERE pin = ? AND lower(name) = lower(?)').bind(pin, name).first();
@@ -266,6 +267,7 @@ export async function onRequest({ request, env, params }) {
           if (g.q_index + 1 >= qs.length) await env.DB.prepare("UPDATE games SET phase = 'final', ended_at = ? WHERE pin = ?").bind(now(), pin).run();
           else await env.DB.prepare("UPDATE games SET phase = 'leaderboard' WHERE pin = ?").bind(pin).run();
         } else if (a === 'next' && g.phase === 'leaderboard') await startQ(g.q_index + 1);
+        else if (a === 'stop') await env.DB.prepare("UPDATE games SET phase = 'stopped', ended_at = ? WHERE pin = ?").bind(now(), pin).run();
         else if (a === 'end') await env.DB.prepare("UPDATE games SET phase = 'final', ended_at = ? WHERE pin = ?").bind(now(), pin).run();
         else if (a === 'kick' && b.name) await env.DB.prepare('DELETE FROM players WHERE pin = ? AND name = ?').bind(pin, b.name).run();
         return J(await state(env, await loadGame(env, pin), { hostKey: b.hostKey }));
