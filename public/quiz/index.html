@@ -47,7 +47,7 @@ h1{margin:0;letter-spacing:-.02em}
   function setTheme(t) { app.className = t || ''; }
 
   // ---------- join ----------
-  function renderJoin(msg) {
+  function renderJoin(msg, live, none) {
     view = 'join'; setTheme('');
     app.innerHTML = `
     <section style="background:var(--navy);color:#fff;padding:24px 22px 92px;border-radius:0 0 32px 32px;position:relative;overflow:hidden">
@@ -62,7 +62,8 @@ h1{margin:0;letter-spacing:-.02em}
       <div style="display:flex;flex-direction:column;gap:8px">
         <label class="label" for="pin">Spelcode</label>
         <input id="pin" class="field" inputmode="numeric" autocomplete="off" maxlength="7" value="${esc(pin ? pin.replace(/(\d{3})(\d{3})/, '$1 $2') : '')}" placeholder="000 000" style="font-size:30px;font-weight:900;letter-spacing:.08em;text-align:center;color:var(--navy);height:62px">
-        ${qs.get('pin') ? `<span style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--teal-d)">${icon(I.check, 16, 2.6)}Ingevuld via de QR-code</span>` : ''}
+        ${none ? `<span style="font-size:13px;font-weight:600;color:var(--muted2)">Er loopt nu nog geen quiz. Wacht tot de spelleider start, of vul de code van het grote scherm in.</span>` : ''}
+        ${qs.get('pin') || live ? `<span style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--teal-d)">${icon(I.check, 16, 2.6)}${live ? 'Het spel dat nu loopt is gevonden' : 'Ingevuld via de QR-code'}</span>` : ''}
       </div>
       <div style="display:flex;flex-direction:column;gap:8px">
         <label class="label" for="nm">Je naam in het spel</label>
@@ -228,7 +229,16 @@ h1{margin:0;letter-spacing:-.02em}
   // start
   (async () => {
     if (pin && !me) { try { st = await call(`/games/${pin}`); } catch (e) { st = null; } return renderJoin(st ? '' : 'Spel niet gevonden. Controleer de spelcode.'); }
-    if (!pin) return renderJoin('');
+    if (!pin) {
+      // vaste QR-code zonder spelcode: zoek het spel dat nu loopt
+      try { const l = await call('/live'); if (l.pin) { pin = l.pin; st = { title: l.title }; history.replaceState(null, '', '?pin=' + pin); return renderJoin('', true); } } catch (e) {}
+      renderJoin('', false, true);
+      const wait = setInterval(async () => {
+        if (view !== 'join' || document.getElementById('pin').value.trim()) return;
+        try { const l = await call('/live'); if (l.pin) { clearInterval(wait); pin = l.pin; st = { title: l.title }; history.replaceState(null, '', '?pin=' + pin); const nm = document.getElementById('nm').value; renderJoin('', true); document.getElementById('nm').value = nm; } } catch (e) {}
+      }, 4000);
+      return;
+    }
     poll();
   })();
 })();
