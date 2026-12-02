@@ -344,7 +344,8 @@ async function act(action) {
   try { G.st = await call(`/games/${G.pin}/action`, { method: 'POST', body: { hostKey: G.hostKey, action } }); grender(); } catch (e) { alert(e.message); }
 }
 const pinFmt = (p) => p.replace(/(\d{3})(\d{3})/, '$1 $2');
-const joinUrl = () => `${location.origin}/quiz/?pin=${G.pin}`;
+const short = () => location.hostname.startsWith('koersquiz');
+const joinUrl = () => `${location.origin}${short() ? '' : '/quiz'}/?pin=${G.pin}`;
 const hdr = (center) => `<header class="ghead">${rose(300, 'right:-60px;top:-110px')}<div style="position:relative">${logo(170)}</div><p style="position:relative;margin:0;font-size:22px;font-weight:800">${center}</p><div style="position:relative;display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600;color:var(--teal-l)">Spelcode <span style="font-size:22px;font-weight:800;color:#fff;letter-spacing:.04em">${pinFmt(G.pin)}</span></div></header>`;
 const exitBtn = () => `<button class="exit btn btn-glass" style="height:40px;font-size:14px" onclick="KQH.leave()">${icon(I.back, 16)}Beheer</button>`;
 const isHost = () => !!G.hostKey;
@@ -367,7 +368,7 @@ const draw = {
           <p style="margin:0;font-size:15px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--teal-d)">Doe mee met je telefoon</p>
           <div style="position:relative;width:300px;height:300px;padding:18px;border-radius:24px;background:var(--bg)"><div id="qr" style="width:264px;height:264px"></div>
             <span style="position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:16px;background:#fff;display:flex;align-items:center;justify-content:center"><span style="width:46px;height:44px">${window.KQ_COMPASS}</span></span></div>
-          <p style="margin:0;font-size:18px;color:var(--muted);text-align:center;line-height:1.4">Scan de code met je camera<br>of ga naar <b style="color:var(--navy)">${esc(location.host)}/quiz</b></p>
+          <p style="margin:0;font-size:18px;color:var(--muted);text-align:center;line-height:1.4">Scan de code met je camera<br>of ga naar <b style="color:var(--navy)">${esc(location.host)}${short() ? '' : '/quiz'}</b></p>
           <div style="width:100%;height:1px;background:var(--line)"></div>
           <div style="display:flex;flex-direction:column;align-items:center;gap:2px"><span style="font-size:15px;font-weight:700;color:var(--muted2)">Spelcode</span><span style="font-size:64px;font-weight:900;letter-spacing:.06em;color:var(--navy);line-height:1">${pinFmt(G.pin)}</span></div>
         </section>
