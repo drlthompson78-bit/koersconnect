@@ -1,0 +1,10 @@
+# Cloudflare Pages-instellingen voor KoersConnect
+name = "koersconnect"
+pages_build_output_dir = "dist"
+compatibility_date = "2024-09-23"
+
+# KoersQuiz: database met quizzen, spellen en scores
+[[d1_databases]]
+binding = "DB"
+database_name = "koersquiz"
+database_id = "4c8af4ae-0783-43ff-a851-227e901e389b"

@@ -10,7 +10,12 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      workbox: { skipWaiting: true, clientsClaim: true, cleanupOutdatedCaches: true },
+      workbox: {
+        skipWaiting: true, clientsClaim: true, cleanupOutdatedCaches: true,
+        // KoersQuiz draait los van de app: niet cachen en niet doorsturen naar de app
+        globIgnores: ['quiz/**'],
+        navigateFallbackDenylist: [/^\/quiz/, /^\/api\//]
+      },
       includeAssets: ['icon.svg', 'nieuws-handen.jpg'],
       manifest: {
         name: 'KoersConnect',
