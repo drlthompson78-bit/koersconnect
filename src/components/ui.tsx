@@ -71,6 +71,16 @@ export function FeatureRow({ feature, icon, title, sub, to }: { feature: Feature
   );
 }
 
+/** Rij met een gegeven: klein label boven, waarde eronder. Leeg = "Nog niet ingevuld". */
+export function KV({ label, value }: { label: string; value?: string }) {
+  return (
+    <div className="kv">
+      <span className="kv-l">{label}</span>
+      <span className={value ? 'kv-v' : 'kv-v empty'}>{value || 'Nog niet ingevuld'}</span>
+    </div>
+  );
+}
+
 export function Segmented<T extends string | number>({ value, options, onChange, label }: { value: T; options: [T, string][]; onChange: (v: T) => void; label: string }) {
   return (
     <div className="seg" role="radiogroup" aria-label={label}>

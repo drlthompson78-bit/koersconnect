@@ -8,7 +8,7 @@
  */
 export const user = {
   firstName: 'Ezgi', fullName: 'Ezgi Sargin', initials: 'ES',
-  role: 'Pedagogisch begeleider', contract: 'Loondienst', email: 'ezgi.sargin@koersvast.nl',
+  role: 'Orthopedagoog', contract: 'Loondienst', email: 'ezgi.sargin@koersvast.nl',
 };
 
 export type Shift = { wd: string; n: number; day?: string; time?: string; loc?: string; group?: string; contact?: string; tag?: string; tone?: 'teal' | 'grey' | 'navy'; note?: string; events?: { time: string; title: string }[] };

@@ -13,6 +13,7 @@ import Nieuws from './screens/Nieuws';
 import Collegas from './screens/Collegas';
 import Locaties from './screens/Locaties';
 import Ik from './screens/Ik';
+import { ContractUren, Handboek, MijnDocumenten, MijnGegevens } from './screens/IkPaginas';
 import Hulp from './screens/Hulp';
 import Meldingen from './screens/Meldingen';
 import Instellingen from './screens/Instellingen';
@@ -47,6 +48,10 @@ export default function App() {
         <Route path="/collegas" element={<Collegas />} />
         <Route path="/locaties" element={<Locaties />} />
         <Route path="/ik" element={<Ik />} />
+        <Route path="/ik/gegevens" element={<MijnGegevens />} />
+        <Route path="/ik/contract" element={<ContractUren />} />
+        <Route path="/ik/documenten" element={<MijnDocumenten />} />
+        <Route path="/ik/handboek" element={<Handboek />} />
         <Route path="/hulp" element={<Hulp />} />
         <Route path="/meldingen" element={<Meldingen />} />
         <Route path="/instellingen" element={<Instellingen />} />

@@ -48,11 +48,11 @@ export default function Ik() {
         <p style={{ fontSize: 15, color: 'var(--muted)' }}>{user.role} · {user.contract}</p>
       </header>
       <Group title="Mijn werk">
-        <Row icon="user" title="Mijn gegevens" sub="Persoonlijk, contact en noodcontact" />
-        <Row icon="doc" title="Contract en uren" sub="Onbepaalde tijd · 32 uur" />
-        <Row icon="folder" title="Mijn documenten" sub="Contract, diploma’s, certificaten" />
+        <Row to="/ik/gegevens" icon="user" title="Mijn gegevens" sub="Persoonlijk, contact en noodcontact" />
+        <Row to="/ik/contract" icon="doc" title="Contract en uren" sub="Onbepaalde tijd · 32 uur" />
+        <Row to="/ik/documenten" icon="folder" title="Mijn documenten" sub="Contract, diploma’s, certificaten" />
         <Row href="https://app.nmbrs.nl" external icon="euro" title="Loonstroken en jaaropgaven" sub="Opent in Nmbrs" />
-        <Row icon="book" title="Medewerkershandboek" sub="Werkafspraken en beleid" />
+        <Row to="/ik/handboek" icon="book" title="Medewerkershandboek" sub="Werkafspraken en beleid" />
       </Group>
       <Group title="Ontwikkeling">
         <FeatureRow feature="scholing" icon="grad" title="Scholing en certificaten" sub="Verplichte trainingen en e-learning" />

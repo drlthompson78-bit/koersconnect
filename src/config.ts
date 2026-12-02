@@ -36,6 +36,8 @@ export const FEATURES = {
   vertrouwenspersoon: false,
   ongewenstGedrag: false,
   bonUitlezen: false,
+  documenten: false,
+  handboek: false,
   plattegrond: false,
   taalEngels: false,
   snelkoppelingenAanpassen: false,

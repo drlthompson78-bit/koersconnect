@@ -6,7 +6,7 @@ import { useSettings } from '../settings';
 
 const QUICK: [string, string, string][] = [
   ['Verlof', 'cal', '/regelen/verlof'], ['Ziek melden', 'thermo', '/regelen/ziek'], ['Declareren', 'receipt', '/regelen/declareren'], ['Wie is wie?', 'user', '/collegas'],
-  ['Locaties', 'pin', '/locaties'], ['Handboek', 'book', '/ik'], ['Loonstrook', 'doc', '/ik'], ['Hulp', 'help', '/hulp'],
+  ['Locaties', 'pin', '/locaties'], ['Handboek', 'book', '/ik/handboek'], ['Loonstrook', 'doc', '/ik'], ['Hulp', 'help', '/hulp'],
 ];
 
 function greeting() {
