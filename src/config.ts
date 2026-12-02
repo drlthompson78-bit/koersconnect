@@ -3,9 +3,12 @@
  * Pas hier de versie aan en zet functies aan zodra ze live gaan:
  * een functie op `false` verschijnt grijs met "Binnenkort", op `true` werkt hij.
  */
+import VERSION from './version.json';
+
 export const APP = {
   name: 'KoersConnect',
-  version: '1.2',
+  /** Loopt vanzelf op bij elke commit (zie .githooks/pre-commit). */
+  version: `${VERSION.base}.${VERSION.build}`,
   year: 2026,
   /** Demo-modus: toont simulaties (zoals 'ik ben jarig'). Zet op false voor livegang. */
   demo: true,

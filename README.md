@@ -5,7 +5,7 @@ De personeelsapp van Koersvast: een web-app (PWA) die medewerkers via een link o
 ## Starten
 
 ```bash
-npm install
+npm install      # zet ook het automatische versienummer aan
 npm run dev      # lokaal ontwikkelen op http://localhost:5173
 npm run build    # productieversie in /dist
 ```
@@ -21,7 +21,8 @@ npm run build    # productieversie in /dist
 
 | Wat | Bestand |
 |---|---|
-| Versienummer, jaar, demo-modus | `src/config.ts` → `APP` |
+| Versienummer | Loopt vanzelf op bij elke commit (1.2.1, 1.2.2 …). Nieuwe versie zoals 1.3: zet in `src/version.json` `base` op `"1.3"` en `build` op `0` |
+| Jaar, demo-modus | `src/config.ts` → `APP` |
 | Functie van grijs ("Binnenkort") naar beschikbaar | `src/config.ts` → `FEATURES`, zet op `true` |
 | Kleuren, lettergrootte, licht/donker | `src/styles.css` (bovenaan, CSS-variabelen) |
 | Voorbeeldgegevens (rooster, nieuws, verlof, collega's) | `src/data/demo.ts` |
