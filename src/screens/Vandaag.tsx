@@ -26,7 +26,7 @@ export default function Vandaag() {
       <section className="hero">
         <HeroCompass follow={s.compassFollow} />
         <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Logo height={26} koers="#FFFFFF" connect="#3AA9AE" />
+          <Logo height={38} koers="#FFFFFF" connect="#3AA9AE" />
           <div style={{ display: 'flex', gap: 8 }}>
             <Link to="/meldingen" className="glass-btn" aria-label="Meldingen, 2 ongelezen"><Icon name="bell" color="#fff" /><span className="badge-dot" /></Link>
             <Link to="/ik" className="avatar" aria-label="Mijn profiel">{user.initials}</Link>
