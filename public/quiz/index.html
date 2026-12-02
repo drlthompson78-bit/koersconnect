@@ -200,7 +200,8 @@ h1{margin:0;letter-spacing:-.02em}
     sending = false;
   }
   function render() {
-    if (!st.me) { localStorage.removeItem('kq:p:' + pin); me = null; return renderJoin(st.phase === 'final' ? 'Dit spel is al afgelopen.' : ''); }
+    if (st.phase === 'stopped') { localStorage.removeItem('kq:p:' + pin); lastKey = 'stopped'; return renderGone('De spelleider heeft de quiz gestopt.'); }
+    if (!st.me) { localStorage.removeItem('kq:p:' + pin); me = null; return renderJoin(st.phase === 'final' ? 'Dit spel is al afgelopen.' : 'Je bent uit het spel gehaald door de spelleider.'); }
     let key = st.phase + ':' + st.qIndex;
     if (st.phase === 'question' && st.me.answered) key = 'sent' + st.qIndex;
     if (st.phase === 'lobby') key += ':' + st.playerCount;
@@ -222,6 +223,7 @@ h1{margin:0;letter-spacing:-.02em}
     } catch (e) {
       if (e.status === 404) { localStorage.removeItem('kq:p:' + pin); return renderGone(e.message); }
     }
+    if (st && st.phase === 'stopped') return;
     pollT = setTimeout(poll, st && st.phase === 'final' ? 8000 : 1000);
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
