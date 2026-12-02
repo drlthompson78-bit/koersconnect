@@ -10,7 +10,12 @@ npm run dev      # lokaal ontwikkelen op http://localhost:5173
 npm run build    # productieversie in /dist
 ```
 
-`/dist` kan op elke statische host (Azure Static Web Apps, Netlify, Vercel of een SharePoint-vriendelijke host).
+`/dist` kan op elke statische host. Klaar voor gebruik:
+
+- **Vercel** (`vercel.json`) en **Netlify** (`netlify.toml`): repository importeren, bouwen gaat automatisch.
+- **Cloudflare Pages**: build command `npm run build`, output `dist`.
+- Doorverwijzing naar de startpagina staat in `public/_redirects` en `vercel.json`.
+- Voor de livegang met echte gegevens: Azure Static Web Apps in de Koersvast-omgeving.
 
 ## Waar pas je wat aan?
 
