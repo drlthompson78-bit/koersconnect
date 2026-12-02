@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Mark, Logo } from './brand';
+import { BrandIcon, Logo } from './brand';
 
 type Phase = 'show' | 'open' | 'done';
 const KEY = 'koersconnect.splash';
@@ -29,8 +29,8 @@ export default function Splash() {
     <div className={`splash ${phase === 'open' ? 'is-open' : ''}`} aria-hidden="true">
       <div className="splash-curtain" />
       <div className="splash-center">
-        <Mark width={150} bg="#003B8D" circle={0.16} star={0.4} centerOpacity={0.9} className="splash-compass" style={{ display: 'block' }} />
-        <div className="splash-logo"><Logo height={30} withMark={false} koers="#FFFFFF" connect="#3AA9AE" /></div>
+        <div className="splash-compass"><BrandIcon size={270} /></div>
+        <div className="splash-logo"><Logo height={62} withMark={false} koers="#FFFFFF" connect="#3AA9AE" /></div>
       </div>
     </div>
   );
