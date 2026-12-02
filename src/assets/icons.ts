@@ -1,5 +1,6 @@
 // Lijn-iconen (24×24, stroke). Voeg een icoon toe door een naam en SVG-inhoud toe te voegen.
 export const ICONS: Record<string, string> = {
+ "refresh": "<path d=\"M20 11a8 8 0 0 0-14.6-4.5L3 9\"/><path d=\"M3 4v5h5\"/><path d=\"M4 13a8 8 0 0 0 14.6 4.5L21 15\"/><path d=\"M21 20v-5h-5\"/>",
  "home": "<path d=\"M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z\"/>",
  "cal": "<rect x=\"3\" y=\"4.5\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M8 2.5v4M16 2.5v4M3 10h18\"/>",
  "calplus": "<rect x=\"3\" y=\"4.5\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M8 2.5v4M16 2.5v4M3 10h18M12 13v5M9.5 15.5h5\"/>",

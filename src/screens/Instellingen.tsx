@@ -3,6 +3,9 @@ import { FeatureRow, Group, PageHead, Row, Screen, Segmented, ToggleRow } from '
 import { APP } from '../config';
 import { user } from '../data/demo';
 import { useSettings } from '../settings';
+import { useState } from 'react';
+import { BUILD_TIME, forceUpdate } from '../update';
+import { Icon } from '../components/ui';
 
 function SegRow<T extends string>({ title, sub, value, options, onChange }: { title: string; sub?: string; value: T; options: [T, string][]; onChange: (v: T) => void }) {
   return (
@@ -24,6 +27,7 @@ function Info({ title, sub, value }: { title: string; sub?: string; value: strin
 
 export default function Instellingen() {
   const { s, set, reset } = useSettings();
+  const [busy, setBusy] = useState(false);
   return (
     <Screen>
       <PageHead title="Instellingen" back={['Ik', '/ik']} />
@@ -71,7 +75,11 @@ export default function Instellingen() {
         <Row href="#" title="Wat is er nieuw" sub="Laatste verbeteringen in de app" />
         <Row to="/hulp" title="Feedback geven" sub="Help ons de app beter te maken" />
         <Row href="#" title="Toegankelijkheid" sub="Toegankelijkheidsverklaring" />
-        <Info title="Versie" sub={`${APP.name} © ${APP.year}`} value={APP.version} />
+        <Info title="Versie" sub={`${APP.name} © ${APP.year} · bijgewerkt ${BUILD_TIME}`} value={APP.version} />
+        <button type="button" className="row" disabled={busy} onClick={() => { setBusy(true); forceUpdate(); }}>
+          <span className="tile"><Icon name="refresh" size={21} /></span>
+          <span className="txt"><span className="title">{busy ? 'Nieuwste versie ophalen…' : 'App verversen'}</span><span className="sub">Haalt direct de nieuwste versie op</span></span>
+        </button>
       </Group>
       <button type="button" onClick={reset} style={{ border: 'none', background: 'none', minHeight: 48, fontWeight: 700, color: 'var(--link)', cursor: 'pointer', textDecoration: 'underline', textUnderlineOffset: 3 }}>Standaardinstellingen herstellen</button>
     </Screen>
