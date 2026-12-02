@@ -36,7 +36,7 @@ export default function Collegas() {
       <Group title="Binnenkort jarig">{birthdaysSoon.map((b) => <Row key={b.name} icon="user" title={b.name} sub={b.when} />)}</Group>
       <Group title="Mijn team">
         <Row href="tel:0101234567" icon="users" title="Mark de Vries" sub="Teamleider · bel of mail" />
-        <Row icon="users" title="Groep De Haven" sub="8 collega’s" />
+        <FeatureRow feature="teamoverzicht" icon="users" title="Groep De Haven" sub="8 collega’s" />
       </Group>
       <Group><FeatureRow feature="complimenten" icon="star" title="Compliment geven" sub="Laat een collega weten dat het goed ging" /></Group>
 

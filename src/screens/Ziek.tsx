@@ -5,6 +5,7 @@ export default function Ziek() {
   const [mode, setMode] = useState<'ziek' | 'beter'>('ziek');
   const [day, setDay] = useState<'vandaag' | 'gisteren' | 'anders'>('vandaag');
   const [st, setSt] = useState<'idle' | 'pending' | 'done'>('idle');
+  const [beterSent, setBeterSent] = useState(false);
   return (
     <Screen>
       <PageHead title="Ziek of beter" back={['Regelen', '/regelen']} />
@@ -27,7 +28,9 @@ export default function Ziek() {
         <section style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div className="card"><p style={{ fontSize: 15, lineHeight: 1.5 }}>Meld dat je weer inzetbaar bent. Je krijgt bericht zodra de registratie is verwerkt.</p></div>
           <label className="field">Weer inzetbaar vanaf<input type="date" defaultValue="2026-12-03" /></label>
-          <button type="button" className="btn">Betermelding versturen</button>
+          {!beterSent
+            ? <button type="button" className="btn" onClick={() => setBeterSent(true)}>Betermelding versturen</button>
+            : <div className="card" style={{ display: 'flex', gap: 12, alignItems: 'center' }}><Tile icon="checkc" /><div><div style={{ fontWeight: 800, color: 'var(--head)' }}>Betermelding verstuurd</div><div style={{ fontSize: 13, color: 'var(--muted)' }}>Planning en je leidinggevende zijn op de hoogte.</div></div></div>}
         </section>
       )}
     </Screen>

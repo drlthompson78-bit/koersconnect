@@ -69,8 +69,8 @@ export default function Ik() {
         <Row to="/instellingen" icon="gear" title="Instellingen" sub="Thema, kompas, privacy en meer" />
         <FeatureRow feature="personeelspas" icon="card" title="Personeelspas" sub="Digitaal op je telefoon" />
       </Group>
-      <button type="button" className="row" style={{ justifyContent: 'center', background: 'var(--card)', borderRadius: 16, color: '#B3261E', fontWeight: 700 }}><Icon name="logout" size={20} />Afmelden</button>
-      <p style={{ textAlign: 'center', fontSize: 12, color: 'var(--soon-ink)' }}>{APP.name} © {APP.year} · versie {APP.version} · <a href="#">Privacyverklaring</a></p>
+      <button type="button" className="row soon" disabled aria-disabled="true" style={{ justifyContent: 'center', background: 'var(--card)', borderRadius: 16, fontWeight: 700 }}><Icon name="logout" size={20} />Afmelden · binnenkort</button>
+      <p style={{ textAlign: 'center', fontSize: 12, color: 'var(--soon-ink)' }}>{APP.name} © {APP.year} · versie {APP.version} · <Link to="/privacy">Privacy</Link></p>
     </Screen>
   );
 }

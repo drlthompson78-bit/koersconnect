@@ -47,15 +47,17 @@ export function Group({ title, note, children }: { title?: string; note?: string
 
 type RowProps = { to?: string; href?: string; icon?: string; title: string; sub?: string; right?: ReactNode; external?: boolean; onClick?: () => void };
 export function Row({ to, href, icon, title, sub, right, external, onClick }: RowProps) {
+  const isStatic = !to && !href && !onClick;
   const inner = (
     <>
       {icon && <Tile icon={icon} />}
       <span className="txt"><span className="title">{title}</span>{sub && <span className="sub">{sub}</span>}</span>
-      {right ?? (external ? <span className="chev"><Icon name="ext" size={17} /></span> : <Chevron />)}
+      {right ?? (isStatic ? null : external ? <span className="chev"><Icon name="ext" size={17} /></span> : <Chevron />)}
     </>
   );
   if (to) return <Link to={to} className="row">{inner}</Link>;
   if (href) return <a href={href} className="row" target={external ? '_blank' : undefined} rel="noreferrer">{inner}</a>;
+  if (isStatic) return <div className="row" style={{ cursor: 'default' }}>{inner}</div>;
   return <button type="button" className="row" onClick={onClick}>{inner}</button>;
 }
 

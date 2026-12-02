@@ -59,7 +59,7 @@ export default function Instellingen() {
         <ToggleRow title="Verjaardag tonen" sub="Collega’s zien je verjaardag, nooit je leeftijd" on={s.showBirthday} onChange={(v) => set({ showBirthday: v })} />
         <ToggleRow title="Profielfoto tonen" sub="Zichtbaar in Wie is wie?" on={s.showPhoto} onChange={(v) => set({ showPhoto: v })} />
         <ToggleRow title="Telefoonnummer tonen" sub="Collega’s kunnen je direct bellen" on={s.showPhone} onChange={(v) => set({ showPhone: v })} />
-        <Row href="#" title="Privacyverklaring" sub="Welke gegevens KoersConnect gebruikt" />
+        <Row to="/privacy" title="Privacy" sub="Welke gegevens KoersConnect gebruikt" />
       </Group>
       <Group title="Account en beveiliging">
         <Info title="Werkaccount" sub="Inloggen via Microsoft" value={user.email} />
@@ -72,9 +72,9 @@ export default function Instellingen() {
         <FeatureRow feature="offline" icon="wifi" title="Offline beschikbaar" sub="Rooster en documenten zonder internet" />
       </Group>
       <Group title={`Over ${APP.name}`}>
-        <Row href="#" title="Wat is er nieuw" sub="Laatste verbeteringen in de app" />
+        <Row to="/nieuw" title="Wat is er nieuw" sub="Laatste verbeteringen in de app" />
         <Row to="/hulp" title="Feedback geven" sub="Help ons de app beter te maken" />
-        <Row href="#" title="Toegankelijkheid" sub="Toegankelijkheidsverklaring" />
+        <Row to="/toegankelijkheid" title="Toegankelijkheid" sub="Zo past de app zich aan jou aan" />
         <Info title="Versie" sub={`${APP.name} © ${APP.year} · bijgewerkt ${BUILD_TIME}`} value={APP.version} />
         <button type="button" className="row" disabled={busy} onClick={() => { setBusy(true); forceUpdate(); }}>
           <span className="tile"><Icon name="refresh" size={21} /></span>

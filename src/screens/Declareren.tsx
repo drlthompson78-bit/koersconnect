@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Icon, PageHead, Screen, Segmented, Status } from '../components/ui';
+import { Icon, PageHead, Screen, Segmented, Status, Tile } from '../components/ui';
 import { FEATURES } from '../config';
 import { locations } from '../data/demo';
 
@@ -9,9 +9,16 @@ export default function Declareren() {
   const [kind, setKind] = useState<'bon' | 'km'>(params.get('soort') === 'km' ? 'km' : 'bon');
   const [from, setFrom] = useState(0);
   const [trip, setTrip] = useState<'enkel' | 'retour'>('enkel');
+  const [done, setDone] = useState(false);
   return (
     <Screen>
       <PageHead title="Declareren" back={['Regelen', '/regelen']} />
+      {done ? (
+        <section style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div className="card" style={{ display: 'flex', gap: 12, alignItems: 'center' }}><Tile icon="checkc" /><div><div style={{ fontWeight: 800, color: 'var(--head)' }}>Declaratie ingediend</div><div style={{ fontSize: 13, color: 'var(--muted)' }}>Je krijgt bericht zodra hij is beoordeeld.</div></div></div>
+          <button type="button" className="btn secondary" onClick={() => setDone(false)}>Nog een declaratie</button>
+        </section>
+      ) : (<>
       <Segmented label="Soort declaratie" value={kind} onChange={setKind} options={[['bon', 'Bon'], ['km', 'Kilometers']]} />
       {kind === 'bon' ? (
         <section style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -27,7 +34,7 @@ export default function Declareren() {
             <label className="field">Bedrag<input type="text" inputMode="decimal" defaultValue="€ 18,40" /></label>
           </div>
           <label className="field">Omschrijving<input type="text" defaultValue="Parkeren cliëntbezoek" /></label>
-          <button type="button" className="btn">Controleren en indienen</button>
+          <button type="button" className="btn" onClick={() => setDone(true)}>Controleren en indienen</button>
         </section>
       ) : (
         <section style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -46,9 +53,10 @@ export default function Declareren() {
           <label className="field">Bestemming<input type="text" defaultValue="Adres cliënt, Schiedam" /></label>
           <Segmented label="Soort rit" value={trip} onChange={setTrip} options={[['enkel', 'Enkele rit'], ['retour', 'Retour']]} />
           <div className="card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><span style={{ color: 'var(--muted)' }}>Afstand</span><span style={{ fontSize: 20, fontWeight: 800, color: 'var(--head)' }}>{trip === 'enkel' ? '9,4 km' : '18,8 km'}</span></div>
-          <button type="button" className="btn">Volgende: controleren</button>
+          <button type="button" className="btn" onClick={() => setDone(true)}>Rit indienen</button>
         </section>
       )}
+      </>)}
     </Screen>
   );
 }
