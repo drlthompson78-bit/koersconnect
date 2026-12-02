@@ -1,0 +1,35 @@
+import { useState } from 'react';
+import { Icon, PageHead, Screen, Segmented, Tile } from '../components/ui';
+
+export default function Ziek() {
+  const [mode, setMode] = useState<'ziek' | 'beter'>('ziek');
+  const [day, setDay] = useState<'vandaag' | 'gisteren' | 'anders'>('vandaag');
+  const [st, setSt] = useState<'idle' | 'pending' | 'done'>('idle');
+  return (
+    <Screen>
+      <PageHead title="Ziek of beter" back={['Regelen', '/regelen']} />
+      <Segmented label="Soort melding" value={mode} onChange={setMode} options={[['ziek', 'Ziekmelden'], ['beter', 'Betermelden']]} />
+      {mode === 'ziek' ? (
+        <section style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div className="card"><p style={{ fontSize: 15, lineHeight: 1.5 }}>Je hoeft hier <strong>geen klachten of oorzaak</strong> in te vullen. Planning en je leidinggevende krijgen alleen de eerste ziektedag.</p></div>
+          <div className="field">Eerste ziektedag<Segmented label="Eerste ziektedag" value={day} onChange={setDay} options={[['vandaag', 'Vandaag'], ['gisteren', 'Gisteren'], ['anders', 'Andere dag']]} /></div>
+          {st === 'idle' && <button type="button" className="btn" onClick={() => setSt('pending')}>Ziekmelding versturen</button>}
+          {st === 'pending' && (
+            <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}><span className="tile" style={{ background: '#FFF4E0', color: '#B26B00' }}><Icon name="clock" size={21} /></span><div><div style={{ fontWeight: 800 }}>Melding verstuurd</div><div style={{ fontSize: 14, color: 'var(--muted)' }}>Registratie nog niet bevestigd</div></div></div>
+              <p style={{ fontSize: 13, color: 'var(--muted)' }}>Status controleren verstuurt geen tweede melding.</p>
+              <button type="button" className="btn secondary" onClick={() => setSt('done')}>Status controleren</button>
+            </div>
+          )}
+          {st === 'done' && <div className="card" style={{ display: 'flex', gap: 12, alignItems: 'center' }}><Tile icon="checkc" /><div><div style={{ fontWeight: 800, color: 'var(--head)' }}>Ziekmelding geregistreerd</div><div style={{ fontSize: 14, color: 'var(--muted)' }}>Beterschap. Meld je hier weer beter.</div></div></div>}
+        </section>
+      ) : (
+        <section style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div className="card"><p style={{ fontSize: 15, lineHeight: 1.5 }}>Meld dat je weer inzetbaar bent. Je krijgt bericht zodra de registratie is verwerkt.</p></div>
+          <label className="field">Weer inzetbaar vanaf<input type="date" defaultValue="2026-12-03" /></label>
+          <button type="button" className="btn">Betermelding versturen</button>
+        </section>
+      )}
+    </Screen>
+  );
+}

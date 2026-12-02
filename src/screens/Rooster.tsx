@@ -1,0 +1,56 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { FeatureRow, Group, Icon, PageHead, Screen, Status, Tile } from '../components/ui';
+import { FEATURES } from '../config';
+import { shifts, week } from '../data/demo';
+
+export default function Rooster() {
+  const [sel, setSel] = useState(week.next);
+  const s = shifts[sel];
+  return (
+    <Screen tab>
+      <PageHead title="Rooster" sub={week.label} />
+      <div className="card" style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 4, padding: 8 }}>
+        {shifts.map((d, i) => {
+          const on = i === sel;
+          return (
+            <button key={d.wd} type="button" onClick={() => setSel(i)} aria-pressed={on} aria-label={`${d.wd} ${d.n}${d.time ? `, dienst ${d.time}` : ', vrij'}`}
+              style={{ border: 'none', cursor: 'pointer', borderRadius: 13, padding: '8px 0', minHeight: 64, background: on ? 'var(--navy)' : 'transparent', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
+              <span style={{ fontSize: 12, fontWeight: 600, color: on ? 'var(--aqua)' : 'var(--muted)' }}>{d.wd}</span>
+              <span style={{ fontSize: 18, fontWeight: 800, color: on ? '#fff' : 'var(--text)' }}>{d.n}</span>
+              <span style={{ width: 6, height: 6, borderRadius: 3, background: d.time ? 'var(--teal)' : 'transparent' }} />
+            </button>
+          );
+        })}
+      </div>
+
+      {s.time ? (
+        <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+              <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--teal-d)' }}>{s.day}</span>
+              <span style={{ fontSize: 26, fontWeight: 800, color: 'var(--head)' }}>{s.time}</span>
+            </div>
+            <Status tone={s.tone}>{s.tag}</Status>
+          </div>
+          <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}><Tile icon="pin" /><div style={{ display: 'flex', flexDirection: 'column' }}><span style={{ fontWeight: 700 }}>{s.loc}</span><span className="sub" style={{ fontSize: 13, color: 'var(--muted)' }}>{s.group}</span></div></div>
+          <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}><Tile icon="phone" /><div style={{ display: 'flex', flexDirection: 'column' }}><span style={{ fontWeight: 700 }}>{s.contact}</span><span style={{ fontSize: 13, color: 'var(--muted)' }}>Aanspreekpunt bij deze dienst</span></div></div>
+          {s.note && <p style={{ fontSize: 14, color: '#7A4B00', background: '#FFF4E0', borderRadius: 12, padding: '10px 12px', lineHeight: 1.4 }}>{s.note}</p>}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
+            <Link to="/locaties" style={{ textDecoration: 'none', minHeight: 48, borderRadius: 14, background: 'var(--tile)', color: 'var(--tile-ink)', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}><Icon name="map" size={19} />Route</Link>
+            <button type="button" disabled={!FEATURES.dienstRuilen} style={{ border: 'none', minHeight: 48, borderRadius: 14, background: FEATURES.dienstRuilen ? 'var(--tile)' : 'var(--soon-bg)', color: FEATURES.dienstRuilen ? 'var(--tile-ink)' : 'var(--soon-ink)', fontWeight: 700, fontSize: 15, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: FEATURES.dienstRuilen ? 'pointer' : 'not-allowed' }}><Icon name="swap" size={19} />Ruilen</button>
+          </div>
+        </div>
+      ) : (
+        <div className="card" style={{ display: 'flex', alignItems: 'center', gap: 14 }}><Tile icon="sun" /><div><div style={{ fontWeight: 800 }}>Vrij</div><div style={{ fontSize: 14, color: 'var(--muted)' }}>Geen dienst ingepland</div></div></div>
+      )}
+
+      <Group title="Planning">
+        <FeatureRow feature="dienstRuilen" icon="swap" title="Dienst ruilen" sub="Ruil met een collega, planning keurt goed" />
+        <FeatureRow feature="openDiensten" icon="plus" title="Open diensten" sub="Reageer op een openstaande dienst" />
+        <FeatureRow feature="beschikbaarheid" icon="hand" title="Beschikbaarheid opgeven" sub="Geef door wanneer je kunt werken" />
+        <FeatureRow feature="agendaSync" icon="calplus" title="Toevoegen aan agenda" sub="Rooster in je eigen agenda" />
+      </Group>
+    </Screen>
+  );
+}

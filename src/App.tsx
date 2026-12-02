@@ -1,0 +1,56 @@
+import { useEffect, useRef } from 'react';
+import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { TabBar } from './components/ui';
+import { useSettings } from './settings';
+import Vandaag from './screens/Vandaag';
+import Rooster from './screens/Rooster';
+import Regelen from './screens/Regelen';
+import Verlof from './screens/Verlof';
+import Ziek from './screens/Ziek';
+import Declareren from './screens/Declareren';
+import Nieuws from './screens/Nieuws';
+import Collegas from './screens/Collegas';
+import Locaties from './screens/Locaties';
+import Ik from './screens/Ik';
+import Hulp from './screens/Hulp';
+import Meldingen from './screens/Meldingen';
+import Instellingen from './screens/Instellingen';
+
+const TAB_ROUTES = ['/', '/rooster', '/regelen', '/nieuws', '/ik'];
+
+export default function App() {
+  const { pathname } = useLocation();
+  const { s } = useSettings();
+  const nav = useNavigate();
+  const first = useRef(true);
+
+  // "App opent op" uit Instellingen
+  useEffect(() => {
+    if (first.current && pathname === '/' && s.startScreen === 'rooster') nav('/rooster', { replace: true });
+    first.current = false;
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+
+  return (
+    <div className="app">
+      <Routes>
+        <Route path="/" element={<Vandaag />} />
+        <Route path="/rooster" element={<Rooster />} />
+        <Route path="/regelen" element={<Regelen />} />
+        <Route path="/regelen/verlof" element={<Verlof />} />
+        <Route path="/regelen/ziek" element={<Ziek />} />
+        <Route path="/regelen/declareren" element={<Declareren />} />
+        <Route path="/nieuws" element={<Nieuws />} />
+        <Route path="/collegas" element={<Collegas />} />
+        <Route path="/locaties" element={<Locaties />} />
+        <Route path="/ik" element={<Ik />} />
+        <Route path="/hulp" element={<Hulp />} />
+        <Route path="/meldingen" element={<Meldingen />} />
+        <Route path="/instellingen" element={<Instellingen />} />
+        <Route path="*" element={<Vandaag />} />
+      </Routes>
+      {TAB_ROUTES.includes(pathname) && <TabBar />}
+    </div>
+  );
+}
