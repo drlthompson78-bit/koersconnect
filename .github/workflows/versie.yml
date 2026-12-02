@@ -1,0 +1,28 @@
+# Verhoogt bij elke push naar main het buildnummer: 1.2.1 -> 1.2.2 -> ...
+# Nieuwe subversie? Zet "base" in src/version.json op bv. "1.3" en "build" op 0.
+name: Versienummer
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  bump:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build ophogen
+        run: |
+          node -e '
+          const fs=require("fs");const f="src/version.json";
+          const v=JSON.parse(fs.readFileSync(f,"utf8"));v.build=(v.build||0)+1;
+          fs.writeFileSync(f,JSON.stringify(v)+"\n");
+          console.log("KoersConnect versie "+v.base+"."+v.build);'
+      - name: Vastleggen
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/version.json
+          git commit -m "Versienummer ophogen"
+          git push
