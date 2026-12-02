@@ -167,7 +167,7 @@ h1{margin:0;letter-spacing:-.02em}
           <h1 style="font-size:30px;font-weight:900">${r === 1 ? 'Gewonnen' : r <= 3 ? 'Op het podium' : 'Knap gedaan'}, ${esc(me.name)}!</h1>
           <p style="margin:0;font-size:17px;color:var(--teal-l);line-height:1.45">Je eindigde met <b style="color:#fff">${fmt(st.me.score)} punten</b>.</p>
         </div>
-        <div class="bottom"><a class="btn btn-white" style="height:58px" href="/">Terug naar KoersConnect</a></div>
+        <div class="bottom"><a class="btn btn-white" style="height:58px" href="https://koersconnect.pages.dev/">Naar KoersConnect</a></div>
       </div>`;
     if (r <= 3) confetti(document.getElementById('cf'), 22, Math.min(innerWidth, 480));
   }
