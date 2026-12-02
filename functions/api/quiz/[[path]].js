@@ -182,6 +182,22 @@ export async function onRequest({ request, env, params }) {
       }
     }
 
+    // eerdere spellen verwijderen: { pins: [...] } of { all: true }
+    if (path[0] === 'games' && !path[1] && m === 'DELETE') {
+      if (!(await isAdmin(env, request))) return err('Geen toegang', 401);
+      const b = await body(request);
+      let pins = Array.isArray(b.pins) ? b.pins.map((x) => String(x).replace(/\D/g, '')).filter(Boolean).slice(0, 500) : [];
+      if (b.all) pins = (await env.DB.prepare('SELECT pin FROM games').all()).results.map((r) => r.pin);
+      for (const pin of pins) {
+        await env.DB.batch([
+          env.DB.prepare('DELETE FROM answers WHERE pin = ?').bind(pin),
+          env.DB.prepare('DELETE FROM players WHERE pin = ?').bind(pin),
+          env.DB.prepare('DELETE FROM games WHERE pin = ?').bind(pin),
+        ]);
+      }
+      return J({ deleted: pins.length });
+    }
+
     if (path[0] === 'games' && !path[1] && m === 'POST') {
       if (!(await isAdmin(env, request))) return err('Geen toegang', 401);
       const b = await body(request);
