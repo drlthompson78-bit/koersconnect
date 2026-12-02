@@ -27,8 +27,7 @@ export default function Splash() {
   if (phase === 'done') return null;
   return (
     <div className={`splash ${phase === 'open' ? 'is-open' : ''}`} aria-hidden="true">
-      <div className="splash-curtain splash-l" />
-      <div className="splash-curtain splash-r" />
+      <div className="splash-curtain" />
       <div className="splash-center">
         <Mark width={150} bg="#003B8D" circle={0.16} star={0.4} centerOpacity={0.9} className="splash-compass" style={{ display: 'block' }} />
         <div className="splash-logo"><Logo height={30} withMark={false} koers="#FFFFFF" connect="#3AA9AE" /></div>
