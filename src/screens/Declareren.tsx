@@ -4,12 +4,18 @@ import { Icon, PageHead, Screen, Segmented, Status, Tile } from '../components/u
 import { FEATURES } from '../config';
 import { locations } from '../data/demo';
 
+const KM_TARIEF = 0.39; // Cao Jeugdzorg 2026-2027, art. 8.7.3: netto per km, dienstreizen
+const eur = (n: number) => '€ ' + n.toFixed(2).replace('.', ',');
+
 export default function Declareren() {
   const [params] = useSearchParams();
   const [kind, setKind] = useState<'bon' | 'km'>(params.get('soort') === 'km' ? 'km' : 'bon');
   const [from, setFrom] = useState(0);
   const [trip, setTrip] = useState<'enkel' | 'retour'>('enkel');
   const [done, setDone] = useState(false);
+  const [km, setKm] = useState('9,4');
+  const enkel = parseFloat(km.replace(',', '.'));
+  const totaal = isFinite(enkel) && enkel > 0 ? enkel * (trip === 'retour' ? 2 : 1) : 0;
   return (
     <Screen>
       <PageHead title="Declareren" back={['Regelen', '/regelen']} />
@@ -52,8 +58,13 @@ export default function Declareren() {
           </div>
           <label className="field">Bestemming<input type="text" defaultValue="Adres cliënt, Schiedam" /></label>
           <Segmented label="Soort rit" value={trip} onChange={setTrip} options={[['enkel', 'Enkele rit'], ['retour', 'Retour']]} />
-          <div className="card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><span style={{ color: 'var(--muted)' }}>Afstand</span><span style={{ fontSize: 20, fontWeight: 800, color: 'var(--head)' }}>{trip === 'enkel' ? '9,4 km' : '18,8 km'}</span></div>
-          <button type="button" className="btn" onClick={() => setDone(true)}>Rit indienen</button>
+          <label className="field">Afstand enkele rit (km)<input type="text" inputMode="decimal" value={km} onChange={(e) => setKm(e.target.value)} /></label>
+          <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}><span style={{ color: 'var(--muted)' }}>Totaal</span><span style={{ fontWeight: 800, color: 'var(--head)' }}>{totaal.toFixed(1).replace('.', ',')} km</span></div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><span style={{ color: 'var(--muted)' }}>Vergoeding</span><span style={{ fontSize: 20, fontWeight: 800, color: 'var(--head)' }}>{eur(totaal * KM_TARIEF)}</span></div>
+            <span style={{ fontSize: 12, color: 'var(--muted)' }}>€ 0,39 per km (netto), conform de Cao Jeugdzorg</span>
+          </div>
+          <button type="button" className="btn" disabled={totaal <= 0} onClick={() => setDone(true)}>Rit indienen</button>
         </section>
       )}
       </>)}

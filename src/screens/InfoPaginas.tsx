@@ -20,7 +20,7 @@ export function Privacy() {
       </Blok>
       <Blok titel="Straks, met je Koersvast-account">
         <p>Je meldt je aan met je werkaccount. De app haalt je rooster, verlof en nieuws op bij Koersvast.</p>
-        <p>Bij een ziekmelding gaat alleen de eerste ziektedag mee. Klachten en oorzaak vraagt de app nooit.</p>
+        <p>Bij een ziekmelding vraagt de app naar je bereikbaarheid, de verwachte duur en je lopende werkzaamheden. Klachten en medische oorzaak vraagt de app nooit.</p>
         <p>Je leeftijd en geboortejaar zijn voor collega’s niet zichtbaar. Je verjaardag kun je verbergen in Instellingen.</p>
       </Blok>
       <p className="note">Dit is een concepttekst. De definitieve privacyverklaring wordt door Koersvast vastgesteld.</p>
