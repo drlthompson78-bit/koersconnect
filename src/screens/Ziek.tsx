@@ -15,12 +15,12 @@ export default function Ziek() {
       <Segmented label="Soort melding" value={mode} onChange={setMode} options={[['ziek', 'Ziekmelden'], ['beter', 'Betermelden']]} />
       {mode === 'ziek' ? (
         <section style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <div className="card"><p style={{ fontSize: 15, lineHeight: 1.5 }}>Je meldt je ziek volgens het verzuimprotocol. Je werkgever mag vragen naar je bereikbaarheid, de verwachte duur en je lopende werkzaamheden, maar <strong>niet naar de medische oorzaak</strong>. Die vul je hier dus nooit in.</p></div>
+          <div className="card"><p style={{ fontSize: 15, lineHeight: 1.5 }}>Je meldt je ziek volgens het verzuimprotocol. Je werkgever mag vragen naar bereikbaarheid, verwachte duur en lopende werkzaamheden, <strong>niet naar de medische oorzaak</strong>.</p></div>
           <div className="field">Eerste ziektedag<Segmented label="Eerste ziektedag" value={day} onChange={setDay} options={[['vandaag', 'Vandaag'], ['gisteren', 'Gisteren'], ['anders', 'Andere dag']]} /></div>
           {day === 'anders' && <label className="field">Datum eerste ziektedag<input type="date" max={iso(today)} value={other} onChange={(e) => setOther(e.target.value)} /></label>}
           <label className="field">Bereikbaar op telefoonnummer<input type="tel" inputMode="tel" placeholder="06 …" /></label>
           <label className="field">Verwachte duur<input type="text" placeholder="Bijvoorbeeld: een paar dagen, onbekend" /></label>
-          <label className="field">Lopende werkzaamheden en afspraken<textarea rows={3} placeholder="Wat moet een collega overnemen of weten?" style={{ font: 'inherit', padding: 12, border: '1.5px solid var(--input-border)', borderRadius: 12, background: 'var(--card)', color: 'var(--text)', resize: 'vertical' }} /></label>
+          <label className="field">Lopende werkzaamheden en afspraken<textarea rows={2} placeholder="Wat moet een collega overnemen of weten?" style={{ font: 'inherit', padding: 12, border: '1.5px solid var(--input-border)', borderRadius: 12, background: 'var(--card)', color: 'var(--text)', resize: 'vertical' }} /></label>
           {st === 'idle' && <button type="button" className="btn" disabled={day === 'anders' && !other} onClick={() => setSt('pending')}>Ziekmelding versturen</button>}
           {st === 'pending' && (
             <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
