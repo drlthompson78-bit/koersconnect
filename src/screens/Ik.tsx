@@ -45,7 +45,7 @@ export default function Ik() {
         {s.photo && <button type="button" onClick={() => set({ photo: null })} style={{ fontSize: 13, color: 'var(--muted)', background: 'none', border: 0, padding: 6, cursor: 'pointer' }}>Foto verwijderen</button>}
         {err && <p role="alert" style={{ fontSize: 13, color: '#B42318' }}>{err}</p>}
         <h1 style={{ fontSize: 24, fontWeight: 800, color: 'var(--head)' }}>{user.fullName}</h1>
-        <p style={{ fontSize: 15, color: 'var(--muted)' }}>{user.role} · {user.contract}</p>
+        <p style={{ fontSize: 15, color: 'var(--muted)' }}>{user.role}</p>
       </header>
       <Group title="Mijn werk">
         <Row to="/ik/gegevens" icon="user" title="Mijn gegevens" sub="Persoonlijk, contact en noodcontact" />
