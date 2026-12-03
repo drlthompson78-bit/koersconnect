@@ -55,9 +55,9 @@ h1.page{margin:0;font-size:38px;font-weight:900;color:var(--navy);letter-spacing
 .ghead{height:84px;flex:none;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 40px;position:relative;overflow:hidden}
 .full{position:absolute;inset:0;display:flex;flex-direction:column}
 .gtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.gtiles .tile{display:flex;align-items:center;gap:20px;padding:0 26px;height:112px}
-.gtiles .tile .txt{position:relative;flex:1;font-size:32px;font-weight:800;line-height:1.15}
-.gtiles.rev .tile{height:92px}.gtiles.rev .tile .txt{font-size:28px}
+.gtiles .tile{display:flex;align-items:center;gap:20px;padding:12px 30px;min-height:100px;box-sizing:border-box}
+.gtiles .tile .txt{position:relative;flex:1;font-size:32px;font-weight:800;line-height:1.2}
+.gtiles.rev .tile{min-height:84px;padding:10px 30px}.gtiles.rev .tile .txt{font-size:28px}
 .gtiles .tile.dim{opacity:.35}
 .chipP{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:16px}
 .chipP span.av{flex:none;width:38px;height:38px;border-radius:12px;color:var(--navy);font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center}
@@ -238,6 +238,7 @@ async function readPdf(f) {
     openEditor({ id: null, title: f.name.replace(/\.pdf$/i, '').replace(/[-_]+/g, ' '), questions: qs, source: f.name });
   } catch (e) { upload('Deze pdf kon niet gelezen worden. ' + (e.message || '')); }
 }
+const fs = (a, base) => (String(a).length > 70 ? base - 8 : String(a).length > 45 ? base - 4 : base);
 function parse(lines) {
   const out = []; let cur = null, lastAns = false;
   const star = /\s*(\*+|\((goed|juist|correct)\)|✓|✔)\s*$/i;
@@ -426,7 +427,7 @@ const draw = {
           <div style="width:150px;display:flex;flex-direction:column;align-items:center;gap:4px"><span id="ans" style="font-size:52px;font-weight:900;color:var(--navy);line-height:1">0</span><span style="font-size:16px;font-weight:700;color:var(--muted2)">van ${s.playerCount} antwoorden</span>
             ${isHost() ? `<button class="btn btn-soft" style="margin-top:10px;height:40px" onclick="KQH.act('reveal')">Stop tijd</button>` : ''}</div>
         </div>
-        <div class="gtiles pop">${q.answers.map((a, i) => `<div class="tile t${i}">${badge(i, 60)}<span class="txt">${esc(a)}</span></div>`).join('')}</div>
+        <div class="gtiles pop">${q.answers.map((a, i) => `<div class="tile t${i}">${badge(i, 60)}<span class="txt" style="font-size:${fs(a, 32)}px">${esc(a)}</span></div>`).join('')}</div>
       </main>${exitBtn()}</div>`;
     const end = Date.now() + s.remainingMs, total = q.time * 1000;
     const tick = () => {
@@ -468,7 +469,7 @@ const draw = {
             </div>
           </aside>
         </div>
-        <div class="gtiles rev">${q.answers.map((a, i) => `<div class="tile t${i} ${i === c ? '' : 'dim'}">${badge(i, 56)}<span class="txt">${esc(a)}</span><span style="position:relative;flex:none;width:44px;height:44px;border-radius:22px;background:rgba(255,255,255,${i === c ? '.95' : '.25'});display:flex;align-items:center;justify-content:center">${icon(i === c ? I.check : I.x, 26, 2.8, i === c ? (i === 2 ? '#1D2B44' : 'currentColor') : 'currentColor')}</span></div>`).join('')}</div>
+        <div class="gtiles rev">${q.answers.map((a, i) => `<div class="tile t${i} ${i === c ? '' : 'dim'}">${badge(i, 56)}<span class="txt" style="font-size:${fs(a, 28)}px">${esc(a)}</span><span style="position:relative;flex:none;width:44px;height:44px;border-radius:22px;background:rgba(255,255,255,${i === c ? '.95' : '.25'});display:flex;align-items:center;justify-content:center">${icon(i === c ? I.check : I.x, 26, 2.8, i === c ? (i === 2 ? '#1D2B44' : 'currentColor') : 'currentColor')}</span></div>`).join('')}</div>
       </main>${exitBtn()}</div>`;
     board.querySelectorAll('.gtiles .tile:not(.dim) span:last-child svg').forEach((sv) => sv.setAttribute('stroke', ['#003B8D', '#177A7E', '#1D2B44', '#C94A2F'][c]));
   },
