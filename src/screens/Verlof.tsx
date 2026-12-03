@@ -2,10 +2,28 @@ import { useState } from 'react';
 import { Group, Icon, PageHead, Row, Screen, Segmented, Status, Tile } from '../components/ui';
 import { leave, leaveRequests } from '../data/demo';
 
+const HOURS_PER_DAY = 7;
+const fmt = (n: number) => String(n).replace('.', ',');
+const parse = (v: string) => { const [y, m, d] = v.split('-').map(Number); return new Date(y, m - 1, d); };
+const shortDate = (v: string) => parse(v).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' }).replace('.', '');
+/** Aantal werkdagen (ma–vr) van t/m tot. */
+function workdays(a: string, b: string) {
+  if (!a || !b) return 0;
+  let n = 0;
+  for (const d = parse(a), end = parse(b); d <= end; d.setDate(d.getDate() + 1)) if (d.getDay() % 6 !== 0) n++;
+  return n;
+}
+
 export default function Verlof() {
   const [type, setType] = useState<'vakantie' | 'bijzonder'>('vakantie');
   const [dur, setDur] = useState<'dagen' | 'dagdeel'>('dagen');
   const [sent, setSent] = useState(false);
+  const [from, setFrom] = useState('2026-12-28');
+  const [to, setTo] = useState('2026-12-31');
+  const days = workdays(from, to);
+  const hours = dur === 'dagen' ? days * HOURS_PER_DAY : (days > 0 ? HOURS_PER_DAY / 2 : 0);
+  const balance = parseFloat(leave.available.replace(',', '.'));
+  const invalid = days === 0;
   return (
     <Screen>
       <PageHead title="Verlof" back={['Regelen', '/regelen']} />
@@ -23,15 +41,19 @@ export default function Verlof() {
           <div className="field">Soort verlof<Segmented label="Soort verlof" value={type} onChange={setType} options={[['vakantie', 'Vakantie'], ['bijzonder', 'Bijzonder verlof']]} /></div>
           <div className="field">Duur<Segmented label="Duur" value={dur} onChange={setDur} options={[['dagen', 'Hele dagen'], ['dagdeel', 'Dagdeel']]} /></div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
-            <label className="field">Van<input type="date" defaultValue="2026-12-28" /></label>
-            <label className="field">Tot en met<input type="date" defaultValue="2026-12-31" /></label>
+            <label className="field">Van<input type="date" value={from} onChange={(e) => { setFrom(e.target.value); if (e.target.value > to) setTo(e.target.value); }} /></label>
+            <label className="field">Tot en met<input type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} /></label>
           </div>
-          <p style={{ fontSize: 14, color: 'var(--muted)', padding: '0 4px' }}>Dit kost <strong style={{ color: 'var(--head)' }}>{dur === 'dagen' ? '28 uur (4 dagen)' : '4 uur'}</strong> van je saldo.</p>
-          <button type="button" className="btn" onClick={() => setSent(true)}>Aanvraag versturen</button>
+          <p style={{ fontSize: 14, color: invalid || hours > balance ? '#B3261E' : 'var(--muted)', padding: '0 4px' }}>
+            {invalid ? 'Kies minstens één werkdag. Weekenden tellen niet mee.'
+              : hours > balance ? <>Dit is <strong>{fmt(hours)} uur</strong>, meer dan je saldo van {leave.available} uur.</>
+              : <>Dit kost <strong style={{ color: 'var(--head)' }}>{fmt(hours)} uur ({dur === 'dagdeel' ? 'een dagdeel' : `${days} ${days === 1 ? 'dag' : 'dagen'}`})</strong> van je saldo.</>}
+          </p>
+          <button type="button" className="btn" disabled={invalid} onClick={() => setSent(true)}>Aanvraag versturen</button>
         </section>
       ) : (
         <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}><Tile icon="checkc" /><div><div style={{ fontSize: 17, fontWeight: 800, color: 'var(--head)' }}>Aanvraag verstuurd</div><div style={{ fontSize: 14, color: 'var(--muted)' }}>{type === 'vakantie' ? 'Vakantie' : 'Bijzonder verlof'} · 28 – 31 dec</div></div></div>
+          <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}><Tile icon="checkc" /><div><div style={{ fontSize: 17, fontWeight: 800, color: 'var(--head)' }}>Aanvraag verstuurd</div><div style={{ fontSize: 14, color: 'var(--muted)' }}>{type === 'vakantie' ? 'Vakantie' : 'Bijzonder verlof'} · {shortDate(from)}{to !== from ? ` – ${shortDate(to)}` : ''}</div></div></div>
           <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
             <li style={{ display: 'flex', gap: 10, alignItems: 'center', fontWeight: 700 }}><span style={{ width: 22, height: 22, borderRadius: 11, background: 'var(--teal)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="check" color="#fff" size={14} stroke={3} /></span>Ingediend</li>
             <li style={{ display: 'flex', gap: 10, alignItems: 'center', color: 'var(--muted)' }}><span style={{ width: 22, height: 22, borderRadius: 11, border: '2px solid #C5D3DE' }} />Goedgekeurd door leidinggevende</li>
