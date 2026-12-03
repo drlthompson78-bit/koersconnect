@@ -450,7 +450,7 @@ const draw = {
       <main class="in" style="flex:1;display:flex;flex-direction:column;gap:24px;padding:28px 40px 36px;min-height:0">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:24px">
           <h1 style="margin:0;font-size:34px;font-weight:900;color:var(--navy);line-height:1.2">${esc(q.text)}</h1>
-          ${isHost() ? `<button class="btn btn-navy" style="flex:none;height:56px;font-size:18px" onclick="KQH.act('next')">${last ? 'Eindstand' : 'Tussenstand'} ${icon(I.next, 22, 2.2)}</button>` : ''}
+          ${isHost() ? `<div style="flex:none;display:flex;gap:12px">${last ? '' : `<button class="btn btn-soft" style="height:56px;font-size:18px" onclick="KQH.act('next')">Tussenstand</button>`}<button class="btn btn-navy" style="height:56px;font-size:18px" onclick="${last ? "KQH.act('next')" : 'KQH.skip()'}">${last ? 'Eindstand' : 'Volgende vraag'} ${icon(I.next, 22, 2.2)}</button></div>` : ''}
         </div>
         <div style="flex:1;display:flex;gap:28px;min-height:0">
           <div class="card" style="flex:1;padding:26px 40px 20px;display:flex;gap:32px">
@@ -522,12 +522,14 @@ addEventListener('keydown', (e) => {
   e.preventDefault();
   const p = G.st.phase;
   if (p === 'lobby' && G.st.playerCount) act('start');
-  else if (p === 'reveal' || p === 'leaderboard') act('next');
+  else if (p === 'reveal') KQH.skip();
+  else if (p === 'leaderboard') act('next');
 });
 
 // ---------- public ----------
 window.KQH = {
   list, upload, login, start, act, leave: leaveGame,
+  async skip() { await act('next'); const st = G && G.st; if (st && st.phase === 'leaderboard' && st.qIndex + 1 !== Math.ceil(st.total / 2)) await act('next'); },
   selAll(on) { document.querySelectorAll('.gsel').forEach((c) => (c.checked = on)); KQH.selChanged(); },
   selChanged() {
     const all = [...document.querySelectorAll('.gsel')], sel = all.filter((c) => c.checked);
