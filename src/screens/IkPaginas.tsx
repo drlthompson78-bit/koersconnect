@@ -25,7 +25,7 @@ export function MijnGegevens() {
         <KV label="Telefoonnummer" />
       </Group>
       <Group note="Een wijziging gaat via HR. Zij passen je gegevens aan in het personeelssysteem.">
-        <Row href="mailto:hr@koersvast.nl?subject=Wijziging%20persoonlijke%20gegevens" icon="mail" title="Wijziging doorgeven" sub="Stuurt een e-mail naar HR" />
+        <Row href="mailto:hr@koersvastzorg.nl?subject=Wijziging%20persoonlijke%20gegevens" icon="mail" title="Wijziging doorgeven" sub="Stuurt een e-mail naar HR" />
       </Group>
     </Screen>
   );
@@ -60,7 +60,7 @@ export function ContractUren() {
         <FeatureRow feature="urenOverwerk" icon="clock" title="Plus- en overuren" sub="Je saldo en aanvragen" />
       </Group>
       <Group>
-        <Row href="mailto:hr@koersvast.nl?subject=Vraag%20over%20mijn%20contract" icon="mail" title="Vraag over je contract" sub="Stuurt een e-mail naar HR" />
+        <Row href="mailto:hr@koersvastzorg.nl?subject=Vraag%20over%20mijn%20contract" icon="mail" title="Vraag over je contract" sub="Stuurt een e-mail naar HR" />
       </Group>
     </Screen>
   );

@@ -8,7 +8,7 @@
  */
 export const user = {
   firstName: 'Freddy', fullName: 'Freddy Tavares', initials: 'FT',
-  role: 'Algemeen directeur & Psycholoog', email: 'freddy.tavares@koersvast.nl',
+  role: 'Algemeen directeur & Psycholoog', email: 'f.tavares@koersvastzorg.nl',
 };
 
 export type Shift = { wd: string; n: number; day?: string; time?: string; loc?: string; group?: string; contact?: string; tag?: string; tone?: 'teal' | 'grey' | 'navy'; note?: string; events?: { time: string; title: string }[] };
