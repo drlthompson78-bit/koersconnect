@@ -23,10 +23,10 @@ export const shifts: Shift[] = [
   { wd: 'ZO', n: 6 },
 ];
 
-export const leave = { available: '86,5', atv: '12', usedPct: 54, summary: '73,5 van 160 uur opgenomen · 24,5 uur vervalt op 1 juli 2027' };
+export const leave = { available: '86,5', usedPct: 54, summary: '73,5 van 160 uur opgenomen · 24,5 uur vervalt op 1 juli 2027' };
 export const leaveRequests = [
   { title: 'Vakantie 23 – 24 dec', sub: 'Goedgekeurd · nog niet in rooster', status: 'Goedgekeurd', tone: 'teal' as const },
-  { title: 'ATV 13 nov (ochtend)', sub: 'Goedgekeurd · verwerkt in rooster', status: 'Verwerkt', tone: 'grey' as const },
+  { title: 'Bijzonder verlof 13 nov (ochtend)', sub: 'Goedgekeurd · verwerkt in rooster', status: 'Verwerkt', tone: 'grey' as const },
 ];
 
 export type NewsItem = { cat: string; date: string; title: string; summary: string; color: string; source?: string; image?: string };
