@@ -38,7 +38,8 @@ function cleanQuestions(qs) {
     const time = [10, 20, 30, 60].includes(Number(q.time)) ? Number(q.time) : 20;
     const points = ['standaard', 'dubbel', 'geen'].includes(q.points) ? q.points : 'standaard';
     if (!text || answers.length < 2) continue;
-    out.push({ text, answers, correct: correct >= 0 && correct < answers.length ? correct : -1, time, points });
+    const img = typeof q.img === 'string' && /^\/quiz\/img\/[\w\/-]+\.(jpg|jpeg|png|webp)$/.test(q.img) ? q.img : undefined;
+    out.push({ text, answers, correct: correct >= 0 && correct < answers.length ? correct : -1, time, points, ...(img ? { img } : {}) });
   }
   return out;
 }
@@ -91,7 +92,7 @@ async function state(env, g, { playerId, hostKey }) {
     const q = qs[g.q_index];
     out.answered = curAnswers.length;
     if (g.phase === 'question' || g.phase === 'reveal') {
-      out.question = { text: q.text, answers: q.answers, time: q.time, points: q.points };
+      out.question = { text: q.text, answers: q.answers, time: q.time, points: q.points, img: q.img || null };
       out.remainingMs = g.phase === 'question' ? Math.max(0, g.q_started_at + q.time * 1000 - t) : 0;
     }
     if (g.phase === 'reveal') {
