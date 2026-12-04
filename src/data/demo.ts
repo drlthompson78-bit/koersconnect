@@ -28,18 +28,19 @@ const PATROON = [
   [null, DIENSTEN.haven, DIENSTEN.west, DIENSTEN.haven, null],
 ];
 /** Rooster rond vandaag: 1 week terug, de huidige en 3 weken vooruit gepland; daarna nog niet beschikbaar. */
-export function buildRooster(now = new Date()) {
+export function buildRooster(now = new Date(), live?: { shifts: { iso: string; time: string; loc: string; group: string; role?: string; events: { time: string; title: string }[] }[]; lastPublished: string }) {
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const monday = new Date(today); monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
   const weeks: Week[] = [];
   let nextFound = false;
   for (let w = -1; w <= 4; w++) {
-    const planned = w <= 3;
+    const planned = live ? false : w <= 3;
     const days: Shift[] = [];
     for (let i = 0; i < 7; i++) {
       const d = new Date(monday); d.setDate(monday.getDate() + w * 7 + i);
       const base: Shift = { wd: WD[i], n: d.getDate(), iso: iso(d) };
-      const dienst = planned && i < 5 ? PATROON[(((w % 2) + 2) % 2)][i] : null;
+      const liveDienst = live?.shifts.find((x) => x.iso === base.iso);
+      const dienst = live ? (liveDienst ? { time: liveDienst.time, loc: liveDienst.loc, group: liveDienst.role ? `${liveDienst.group} · ${liveDienst.role}` : liveDienst.group, contact: '' } : null) : planned && i < 5 ? PATROON[(((w % 2) + 2) % 2)][i] : null;
       if (dienst) {
         const diff = Math.round((d.getTime() - today.getTime()) / 86400000);
         const label = `${DAGEN[d.getDay()]} ${d.getDate()} ${d.toLocaleDateString('nl-NL', { month: 'long' })}`;
@@ -48,7 +49,8 @@ export function buildRooster(now = new Date()) {
         else if (diff === 0) Object.assign(base, { tag: 'Vandaag', tone: 'navy' });
         else if (!nextFound) { nextFound = true; Object.assign(base, { tag: 'Volgende dienst', tone: 'teal' }); }
         else Object.assign(base, { tag: 'Ingepland', tone: 'grey' });
-        if (i === 3 && diff >= 0) Object.assign(base, { note: 'Afwijkend: om 13:00 teamoverleg in de kantine.', events: [{ time: '13:00', title: 'Teamoverleg in de kantine' }] });
+        if (live && liveDienst?.events.length) Object.assign(base, { note: `Afwijkend: ${liveDienst.events[0].title}.`, events: liveDienst.events });
+        else if (!live && i === 3 && diff >= 0) Object.assign(base, { note: 'Afwijkend: om 13:00 teamoverleg in de kantine.', events: [{ time: '13:00', title: 'Teamoverleg in de kantine' }] });
       }
       days.push(base);
     }
@@ -56,7 +58,8 @@ export function buildRooster(now = new Date()) {
     const last = new Date(first); last.setDate(first.getDate() + 6);
     const wk = Math.ceil((((first.getTime() - new Date(first.getFullYear(), 0, 1).getTime()) / 86400000) + new Date(first.getFullYear(), 0, 1).getDay() + 1) / 7);
     const f = (x: Date) => x.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' }).replace('.', '');
-    weeks.push({ label: `Week ${wk} · ${f(first)} – ${f(last)}`, days, planned });
+    const wkPlanned = live ? (live.lastPublished !== '' && iso(first) <= live.lastPublished) : planned;
+    weeks.push({ label: `Week ${wk} · ${f(first)} – ${f(last)}`, days, planned: wkPlanned });
   }
   const todayIso = iso(today);
   const tomorrow = new Date(today); tomorrow.setDate(today.getDate() + 1);

@@ -1,11 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FeatureRow, Group, Icon, PageHead, Screen, Status, Tile } from '../components/ui';
 import { FEATURES } from '../config';
-import { buildRooster } from '../data/demo';
+import { useRooster } from '../data/useRooster';
 
 export default function Rooster() {
-  const { weeks, todayIso, startWeek } = useMemo(() => buildRooster(), []);
+  const { weeks, todayIso, startWeek, source, error, loading, signedIn } = useRooster();
   const [wi, setWi] = useState(startWeek);
   const week = weeks[wi];
   const todayIdx = week.days.findIndex((d) => d.iso === todayIso);
@@ -14,7 +14,7 @@ export default function Rooster() {
   const go = (to: number) => { setWi(to); const t = weeks[to].days.findIndex((d) => d.iso === todayIso); setSel(t >= 0 ? t : 0); };
   return (
     <Screen tab>
-      <PageHead title="Rooster" />
+      <PageHead title="Rooster" sub={loading ? 'Rooster ophalen uit Microsoft 365…' : source === 'live' ? 'Gegevens uit Microsoft 365' : signedIn && error ? `Kon het rooster niet ophalen (${error}). Je ziet voorbeeldgegevens.` : 'Voorbeeldgegevens'} />
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: -12 }}>
         <button type="button" onClick={() => go(wi - 1)} disabled={wi === 0} aria-label="Vorige week" style={{ border: 'none', background: 'var(--tile)', color: 'var(--tile-ink)', width: 44, height: 44, borderRadius: 14, cursor: wi === 0 ? 'not-allowed' : 'pointer', opacity: wi === 0 ? 0.4 : 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="back" size={20} stroke={2.2} /></button>
         <span style={{ fontWeight: 700, color: 'var(--head)', textAlign: 'center' }}>{week.label}</span>
@@ -44,7 +44,7 @@ export default function Rooster() {
             <Status tone={s.tone}>{s.tag}</Status>
           </div>
           <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}><Tile icon="pin" /><div style={{ display: 'flex', flexDirection: 'column' }}><span style={{ fontWeight: 700 }}>{s.loc}</span><span className="sub" style={{ fontSize: 13, color: 'var(--muted)' }}>{s.group}</span></div></div>
-          <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}><Tile icon="phone" /><div style={{ display: 'flex', flexDirection: 'column' }}><span style={{ fontWeight: 700 }}>{s.contact}</span><span style={{ fontSize: 13, color: 'var(--muted)' }}>Aanspreekpunt bij deze dienst</span></div></div>
+          {s.contact && <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}><Tile icon="phone" /><div style={{ display: 'flex', flexDirection: 'column' }}><span style={{ fontWeight: 700 }}>{s.contact}</span><span style={{ fontSize: 13, color: 'var(--muted)' }}>Aanspreekpunt bij deze dienst</span></div></div>}
           {s.events && s.time && (() => {
             const [start, end] = s.time.split(' – ');
             return (

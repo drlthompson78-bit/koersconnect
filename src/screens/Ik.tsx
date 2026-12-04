@@ -4,6 +4,7 @@ import { useSettings } from '../settings';
 import { FeatureRow, Group, Icon, Row, Screen } from '../components/ui';
 import { APP } from '../config';
 import { user } from '../data/demo';
+import { useAuth } from '../auth';
 
 /** Foto kiezen, bijsnijden tot een vierkant en verkleinen (256 px) zodat het licht blijft. */
 function resizePhoto(file: File): Promise<string> {
@@ -23,6 +24,7 @@ function resizePhoto(file: File): Promise<string> {
 }
 
 export default function Ik() {
+  const { account, signIn, signOut } = useAuth();
   const { s, set } = useSettings();
   const input = useRef<HTMLInputElement>(null);
   const [err, setErr] = useState('');
@@ -69,7 +71,7 @@ export default function Ik() {
         <Row to="/instellingen" icon="gear" title="Instellingen" sub="Thema, kompas, privacy en meer" />
         <FeatureRow feature="personeelspas" icon="card" title="Personeelspas" sub="Digitaal op je telefoon" />
       </Group>
-      <button type="button" className="row soon" disabled aria-disabled="true" style={{ justifyContent: 'center', background: 'var(--card)', borderRadius: 16, fontWeight: 700 }}><Icon name="logout" size={20} />Afmelden · binnenkort</button>
+      <button type="button" className="row" onClick={account ? signOut : signIn} style={{ justifyContent: 'center', background: 'var(--card)', borderRadius: 16, fontWeight: 700, border: 'none', cursor: 'pointer', color: 'var(--head)' }}><Icon name="logout" size={20} />{account ? 'Afmelden' : 'Aanmelden met Microsoft'}</button>
       <p style={{ textAlign: 'center', fontSize: 12, color: 'var(--soon-ink)' }}>{APP.name} © {APP.year} · versie {APP.version} · <Link to="/privacy">Privacy</Link></p>
     </Screen>
   );

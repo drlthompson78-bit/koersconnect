@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
 import { HeroCompass, Logo } from '../components/brand';
 import { Chevron, FeatureRow, Group, Icon, Screen, Status, Tile } from '../components/ui';
-import { buildRooster, news, user } from '../data/demo';
+import { news, user } from '../data/demo';
+import { useRooster } from '../data/useRooster';
 import { useSettings } from '../settings';
 
 const QUICK: [string, string, string][] = [
@@ -16,7 +17,7 @@ function greeting() {
 
 export default function Vandaag() {
   const { s } = useSettings();
-  const { next, nextIsTomorrow } = buildRooster();
+  const { next, nextIsTomorrow } = useRooster();
   const top = news.koersvast[0];
   const d = new Date().toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' });
   const today = d.charAt(0).toUpperCase() + d.slice(1);
