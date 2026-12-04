@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { ICONS } from '../assets/icons';
 import { FEATURES, type FeatureKey } from '../config';
 
@@ -22,11 +22,23 @@ export function Status({ children, tone = 'grey' }: { children: ReactNode; tone?
   return <span className={`status status-${tone}`}>{children}</span>;
 }
 
+/** Terug naar waar je vandaan kwam; zonder geschiedenis (direct geopend) naar de standaardplek. */
+function BackLink({ fallback }: { fallback: [string, string] }) {
+  const nav = useNavigate();
+  const loc = useLocation();
+  const hasHistory = loc.key !== 'default';
+  return (
+    <Link to={fallback[1]} className="back" onClick={(e) => { if (hasHistory) { e.preventDefault(); nav(-1); } }}>
+      <Icon name="back" size={22} stroke={2.2} />{hasHistory ? 'Terug' : fallback[0]}
+    </Link>
+  );
+}
+
 export function PageHead({ title, sub, back, right }: { title: string; sub?: string; back?: [string, string]; right?: ReactNode }) {
   return (
     <header className="page-head">
       <div className="bar">
-        {back ? <Link to={back[1]} className="back"><Icon name="back" size={22} stroke={2.2} />{back[0]}</Link> : <span />}
+        {back ? <BackLink fallback={back} /> : <span />}
         {right}
       </div>
       <h1 className="large-title">{title}</h1>

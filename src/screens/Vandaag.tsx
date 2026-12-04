@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { HeroCompass, Logo } from '../components/brand';
 import { Chevron, FeatureRow, Group, Icon, Screen, Status, Tile } from '../components/ui';
-import { news, shifts, user, week } from '../data/demo';
+import { buildRooster, news, user } from '../data/demo';
 import { useSettings } from '../settings';
 
 const QUICK: [string, string, string][] = [
@@ -16,7 +16,7 @@ function greeting() {
 
 export default function Vandaag() {
   const { s } = useSettings();
-  const next = shifts[week.next];
+  const { next, nextIsTomorrow } = buildRooster();
   const top = news.koersvast[0];
   const d = new Date().toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' });
   const today = d.charAt(0).toUpperCase() + d.slice(1);
@@ -41,15 +41,15 @@ export default function Vandaag() {
       <Link to="/rooster" className="card" style={{ marginTop: -66, position: 'relative', textDecoration: 'none', boxShadow: '0 10px 28px rgba(0,59,141,0.14)', display: 'flex', flexDirection: 'column', gap: 12, borderRadius: 22 }}>
         <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span className="caps" style={{ color: 'var(--teal-d)', padding: 0 }}>Volgende dienst</span>
-          <Status tone="teal">Morgen</Status>
+          {next && <Status tone="teal">{nextIsTomorrow ? 'Morgen' : next.day?.split(' ').slice(0, 1)[0]}</Status>}
         </span>
         <span style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
           <span style={{ flex: 'none', width: 58, height: 62, borderRadius: 14, background: 'var(--navy)', color: '#fff', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-            <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--aqua)' }}>{next.wd}</span><span style={{ fontSize: 24, fontWeight: 800, lineHeight: 1 }}>{next.n}</span>
+            <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--aqua)' }}>{next?.wd}</span><span style={{ fontSize: 24, fontWeight: 800, lineHeight: 1 }}>{next?.n}</span>
           </span>
           <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 3 }}>
-            <span style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--text)' }}>{next.time}</span>
-            <span style={{ fontSize: '.875rem', color: 'var(--muted)' }}>{next.loc} · {next.group?.split(' · ')[0]}</span>
+            <span style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--text)' }}>{next?.time ?? 'Geen dienst gepland'}</span>
+            <span style={{ fontSize: '.875rem', color: 'var(--muted)' }}>{next ? `${next.loc} · ${next.group?.split(' · ')[0]}` : 'Zie je rooster'}</span>
           </span>
           <Chevron />
         </span>

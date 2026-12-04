@@ -1,17 +1,27 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FeatureRow, Group, Icon, PageHead, Screen, Status, Tile } from '../components/ui';
 import { FEATURES } from '../config';
-import { shifts, week } from '../data/demo';
+import { buildRooster } from '../data/demo';
 
 export default function Rooster() {
-  const [sel, setSel] = useState(week.next);
-  const s = shifts[sel];
+  const { weeks, todayIso, startWeek } = useMemo(() => buildRooster(), []);
+  const [wi, setWi] = useState(startWeek);
+  const week = weeks[wi];
+  const todayIdx = week.days.findIndex((d) => d.iso === todayIso);
+  const [sel, setSel] = useState(Math.max(0, todayIdx));
+  const s = week.days[sel];
+  const go = (to: number) => { setWi(to); const t = weeks[to].days.findIndex((d) => d.iso === todayIso); setSel(t >= 0 ? t : 0); };
   return (
     <Screen tab>
-      <PageHead title="Rooster" sub={week.label} />
+      <PageHead title="Rooster" />
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: -12 }}>
+        <button type="button" onClick={() => go(wi - 1)} disabled={wi === 0} aria-label="Vorige week" style={{ border: 'none', background: 'var(--tile)', color: 'var(--tile-ink)', width: 44, height: 44, borderRadius: 14, cursor: wi === 0 ? 'not-allowed' : 'pointer', opacity: wi === 0 ? 0.4 : 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="back" size={20} stroke={2.2} /></button>
+        <span style={{ fontWeight: 700, color: 'var(--head)', textAlign: 'center' }}>{week.label}</span>
+        <button type="button" onClick={() => go(wi + 1)} disabled={wi === weeks.length - 1} aria-label="Volgende week" style={{ border: 'none', background: 'var(--tile)', color: 'var(--tile-ink)', width: 44, height: 44, borderRadius: 14, cursor: wi === weeks.length - 1 ? 'not-allowed' : 'pointer', opacity: wi === weeks.length - 1 ? 0.4 : 1, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: 'scaleX(-1)' }}><Icon name="back" size={20} stroke={2.2} /></button>
+      </div>
       <div className="card" style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 4, padding: 8 }}>
-        {shifts.map((d, i) => {
+        {week.days.map((d, i) => {
           const on = i === sel;
           return (
             <button key={d.wd} type="button" onClick={() => setSel(i)} aria-pressed={on} aria-label={`${d.wd} ${d.n}${d.time ? `, dienst ${d.time}` : ', vrij'}`}
@@ -50,6 +60,8 @@ export default function Rooster() {
             <button type="button" disabled={!FEATURES.dienstRuilen} style={{ border: 'none', minHeight: 48, borderRadius: 14, background: FEATURES.dienstRuilen ? 'var(--tile)' : 'var(--soon-bg)', color: FEATURES.dienstRuilen ? 'var(--tile-ink)' : 'var(--soon-ink)', fontWeight: 700, fontSize: 15, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: FEATURES.dienstRuilen ? 'pointer' : 'not-allowed' }}><Icon name="swap" size={19} />Ruilen</button>
           </div>
         </div>
+      ) : !week.planned ? (
+        <div className="card" style={{ display: 'flex', alignItems: 'center', gap: 14 }}><Tile icon="clock" /><div><div style={{ fontWeight: 800 }}>Nog niet beschikbaar</div><div style={{ fontSize: 14, color: 'var(--muted)' }}>Deze week is nog niet door Planning vrijgegeven</div></div></div>
       ) : (
         <div className="card" style={{ display: 'flex', alignItems: 'center', gap: 14 }}><Tile icon="sun" /><div><div style={{ fontWeight: 800 }}>Vrij</div><div style={{ fontSize: 14, color: 'var(--muted)' }}>Geen dienst ingepland</div></div></div>
       )}

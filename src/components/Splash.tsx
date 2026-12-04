@@ -26,7 +26,7 @@ export default function Splash() {
 
   if (phase === 'done') return null;
   return (
-    <div className={`splash ${phase === 'open' ? 'is-open' : ''}`} aria-hidden="true">
+    <div className={`splash ${phase === 'open' ? 'is-open' : ''}`} aria-hidden="true" onClick={() => phase === 'show' && setPhase('open')}>
       <div className="splash-curtain" />
       <div className="splash-center">
         <div className="splash-compass"><BrandIcon size={270} /></div>
