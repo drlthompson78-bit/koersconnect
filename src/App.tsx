@@ -1,4 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useAuth } from './auth';
+import Aanmelden from './screens/Aanmelden';
 import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { TabBar } from './components/ui';
 import Splash from './components/Splash';
@@ -26,6 +28,10 @@ export default function App() {
   const { s } = useSettings();
   const nav = useNavigate();
   const first = useRef(true);
+  const { account, busy } = useAuth();
+  const DEMO_KEY = 'koersconnect.demo';
+  const [demo, setDemo] = useState(() => { try { return localStorage.getItem(DEMO_KEY) === '1'; } catch { return false; } });
+  const chooseDemo = () => { try { localStorage.setItem(DEMO_KEY, '1'); } catch { /* geen opslag */ } setDemo(true); };
 
   // "App opent op" uit Instellingen
   useEffect(() => {
@@ -38,6 +44,7 @@ export default function App() {
   return (
     <div className="app">
       <Splash />
+      {!account && !demo ? (busy ? null : <Aanmelden onDemo={chooseDemo} />) : (<>
       <Routes>
         <Route path="/" element={<Vandaag />} />
         <Route path="/rooster" element={<Rooster />} />
@@ -62,6 +69,7 @@ export default function App() {
         <Route path="*" element={<Vandaag />} />
       </Routes>
       {TAB_ROUTES.includes(pathname) && <TabBar />}
+      </>)}
     </div>
   );
 }

@@ -71,7 +71,7 @@ export default function Ik() {
         <Row to="/instellingen" icon="gear" title="Instellingen" sub="Thema, kompas, privacy en meer" />
         <FeatureRow feature="personeelspas" icon="card" title="Personeelspas" sub="Digitaal op je telefoon" />
       </Group>
-      <button type="button" className="row" onClick={account ? signOut : signIn} style={{ justifyContent: 'center', background: 'var(--card)', borderRadius: 16, fontWeight: 700, border: 'none', cursor: 'pointer', color: 'var(--head)' }}><Icon name="logout" size={20} />{account ? 'Afmelden' : 'Aanmelden met Microsoft'}</button>
+      <button type="button" className="row" onClick={account ? signOut : () => { try { localStorage.removeItem('koersconnect.demo'); } catch { /* */ } window.location.reload(); }} style={{ justifyContent: 'center', background: 'var(--card)', borderRadius: 16, fontWeight: 700, border: 'none', cursor: 'pointer', color: 'var(--head)' }}><Icon name="logout" size={20} />{account ? 'Afmelden' : 'Naar aanmeldscherm'}</button>
       <p style={{ textAlign: 'center', fontSize: 12, color: 'var(--soon-ink)' }}>{APP.name} © {APP.year} · versie {APP.version} · <Link to="/privacy">Privacy</Link></p>
     </Screen>
   );
